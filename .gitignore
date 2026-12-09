@@ -1,0 +1,16 @@
+# secrets
+.env
+
+# the Scooter (Vespa-Kart by Lux87) is under the Sketchfab Standard licence: not for public redistribution
+kart-vespa-model.txt
+tracks/kart-vespa.glb
+
+# build outputs and leftovers (the game loads the *-model.txt files)
+tracks/
+previews/
+blender/previews/
+*.glb
+lofi-model.txt
+trees-model.txt
+node_modules/
+.claude/

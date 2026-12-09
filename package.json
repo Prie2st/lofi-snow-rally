@@ -1,0 +1,13 @@
+{
+  "name": "lofi-snow-rally",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A 3D kart racer in the browser starring Lofi the Yeti: online rooms, Snow Cup, and Sui zkLogin sign-in.",
+  "type": "module",
+  "scripts": {
+    "start": "node server/zklogin-server.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,15 @@
+# Render blueprint: one free web service that serves the game, runs online rooms (WebSocket) and handles zkLogin.
+# In Render: New > Blueprint > pick this repo. Then fill in the two secrets when Render asks for them.
+services:
+  - type: web
+    name: lofi-snow-rally
+    runtime: node
+    plan: free
+    buildCommand: "true"          # nothing to build: no packages
+    startCommand: node server/zklogin-server.mjs
+    healthCheckPath: /api/config
+    envVars:
+      - key: SHINAMI_WALLET_KEY   # Shinami access key (Sui Testnet, Wallet Services). Backend only.
+        sync: false
+      - key: GOOGLE_CLIENT_ID     # Google OAuth web client ID
+        sync: false
