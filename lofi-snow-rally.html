@@ -2,7 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f2233">
 <title>Lofi Snow Rally</title>
 <meta name="claude:search" content="A 3D kart racing prototype in the browser: a cartoon yeti drives a green kart around a snowy mountain trail. Pick a wide snow trail, a figure-eight kit circuit with a bridge, or a hilly 3.3 km circuit lined with pine trees, race three AI yeti rivals, each in their own kart, bounce off barriers, grab ice-crystal power-ups (cocoa boost, homing snowball, ice patch, snow shield), nail a rocket start, chase your best-lap ghost in time trial, pick from six karts (golf kart, pink racer, red wing kart, blue cartoon cruiser, pro frame kart, scooter kart) and rival difficulty, all with a synthesised lofi soundtrack and sound effects, drift through corners to charge a speed boost, and finish on a results screen. Low-poly snowy forest, toon-shaded characters with black outlines, a mini-map and speedometer. Similar to arcade kart racers.">
 
@@ -27,7 +31,9 @@
   --safe-t:env(safe-area-inset-top,0px);--safe-r:env(safe-area-inset-right,0px);--safe-b:env(safe-area-inset-bottom,0px);--safe-l:env(safe-area-inset-left,0px);
   color-scheme: dark;
 }
-html,body{height:100%;margin:0;overflow:hidden;background:var(--sky);color:var(--snow);font-family:var(--font-ui);}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--sky);color:var(--snow);font-family:var(--font-ui);overscroll-behavior:none;-webkit-text-size-adjust:100%;}
+body.touch{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
+body.touch input{-webkit-user-select:text;user-select:text;}
 #game{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none;}
 button{font:inherit;cursor:pointer;}
 button:focus-visible{outline:3px solid var(--ice);outline-offset:3px;}
@@ -99,12 +105,45 @@ body.inMenu .hud,body.inMenu #muteBtn{display:none !important;}
   .meter{width:96px;}
 }
 
-/* ---------- touch controls ---------- */
-#touch{position:fixed;inset:auto 0 0 0;z-index:3;display:none;justify-content:space-between;padding:0 max(14px,var(--safe-r)) calc(16px + var(--safe-b)) max(14px,var(--safe-l));pointer-events:none;}
-#touch .grp{display:flex;gap:10px;pointer-events:auto;}
-#touch button{width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(12,30,48,.55);color:var(--snow);font-weight:800;font-size:13px;touch-action:none;user-select:none;-webkit-user-select:none;}
-#touch button.on{background:var(--ice);color:var(--ink);}
-@media (pointer:coarse){#touch{display:flex;}#itemBox,#dash{bottom:calc(96px + var(--safe-b));}#muteBtn{bottom:calc(180px + var(--safe-b));}#tc{bottom:auto;top:calc(12px + var(--safe-t));}}
+/* ---------- touch controls (phones and tablets) ----------
+   left thumb: slide anywhere on the left half to steer (analog). Gas is automatic.
+   right thumb: DRIFT (hold), ITEM, BRAKE. During the countdown DRIFT reads GO: tap it on "1" for a rocket start. */
+#touch{position:fixed;inset:0;z-index:3;display:none;pointer-events:none;}
+body.touch.racing #touch{display:block;}
+.steerZone{position:absolute;left:0;top:28%;bottom:0;width:48%;pointer-events:auto;touch-action:none;}
+.steerHint{position:absolute;left:calc(22px + var(--safe-l));bottom:calc(22px + var(--safe-b));width:190px;height:64px;border-radius:32px;background:rgba(12,30,48,.38);border:2px solid rgba(255,255,255,.22);display:grid;place-items:center;transition:opacity .2s;}
+.steerHint::before,.steerHint::after{content:"‹";position:absolute;top:50%;transform:translateY(-52%);font-size:30px;color:rgba(255,255,255,.4);left:16px;}
+.steerHint::after{content:"›";left:auto;right:16px;}
+.steerKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(242,247,251,.92);box-shadow:0 3px 10px rgba(8,20,32,.35);transition:transform .06s;}
+.steerZone.on .steerHint{background:rgba(124,196,232,.28);border-color:rgba(124,196,232,.6);}
+.tBtns{position:absolute;right:calc(18px + var(--safe-r));bottom:calc(18px + var(--safe-b));display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;gap:12px;pointer-events:auto;align-items:end;}
+#touch button{border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(12,30,48,.55);color:var(--snow);font-weight:800;font-size:13px;letter-spacing:.04em;touch-action:none;-webkit-user-select:none;user-select:none;display:grid;place-items:center;padding:0;}
+#touch button.on{background:var(--ice);color:var(--ink);border-color:var(--ice);}
+.tDrift{grid-column:2;grid-row:2;width:92px;height:92px;font-size:15px !important;}
+.tDrift.go{background:var(--gold) !important;color:var(--ink) !important;border-color:var(--gold) !important;animation:goPulse .5s ease-in-out infinite alternate;}
+@keyframes goPulse{to{transform:scale(1.08);}}
+.tItem{grid-column:2;grid-row:1;justify-self:center;width:72px;height:72px;line-height:1;}
+.tItem b{display:block;font-size:26px;}
+.tItem small{display:block;font-size:10px;margin-top:2px;}
+.tItem .n{position:absolute;margin:-46px 0 0 46px;min-width:20px;height:20px;border-radius:10px;background:var(--gold);color:var(--ink);font-size:11px;display:grid;place-items:center;}
+.tItem .n:empty{display:none;}
+.tBrake{grid-column:1;grid-row:2;width:66px;height:66px;font-size:11px !important;}
+body.touch #itemBox{display:none;}
+body.touch .keysBox{display:none;}   /* keyboard controls don't apply on a phone */
+body.touch #muteBtn{left:auto;right:calc(14px + var(--safe-r));bottom:auto;top:calc(128px + var(--safe-t));}
+body.touch #dash{right:auto;left:50%;transform:translateX(-50%) scale(.82);transform-origin:bottom center;bottom:calc(6px + var(--safe-b));}
+body.touch #board{display:none;}
+body.touch #map{width:104px;height:104px;}
+body.touch #pos{font-size:34px;}
+body.touch #tc{padding:6px 14px;}
+body.touch #time{font-size:22px;}
+body.touch .meter{width:110px;}
+/* phones held upright: ask for landscape during a race */
+#rotate{position:fixed;inset:0;z-index:8;display:none;place-items:center;text-align:center;background:rgba(15,34,51,.92);padding:24px;}
+#rotate b{display:block;font-family:var(--font-display);font-weight:400;font-size:26px;margin-top:12px;}
+#rotate span{font-size:54px;display:inline-block;animation:tilt 1.6s ease-in-out infinite;}
+@keyframes tilt{50%{transform:rotate(-90deg);}}
+@media (orientation:portrait){body.touch.racing #rotate{display:grid;}}
 
 /* ---------- menu screens ---------- */
 #menu{position:fixed;inset:0;z-index:5;display:grid;place-items:center;overflow-y:auto;padding:max(16px,var(--safe-t)) max(16px,var(--safe-r)) max(16px,var(--safe-b)) max(16px,var(--safe-l));background:radial-gradient(ellipse at 50% 30%,rgba(15,34,51,.35),rgba(15,34,51,.82));}
@@ -219,6 +258,56 @@ body.inMenu .hud,body.inMenu #muteBtn{display:none !important;}
 .onHost{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 .onBtns{display:flex;gap:10px;flex-wrap:wrap;}
 .onBtns[hidden]{display:none;}
+/* phones held upright: compact track rows (map left, details right) and a shorter menu */
+@media (max-width:560px){
+  #menu{padding:10px max(10px,var(--safe-r)) calc(10px + var(--safe-b)) max(10px,var(--safe-l));place-items:start center;}
+  .screen{padding:16px 14px;gap:12px;}
+  .scrHead h1{font-size:28px;}
+  .blurb{font-size:13px;}
+  .trk{grid-template-columns:96px 1fr;grid-template-rows:auto auto auto;column-gap:12px;row-gap:4px;padding:10px;}
+  .trk .tmap{grid-row:1 / span 3;height:80px;aspect-ratio:auto;align-self:center;}
+  .trk .tDesc,.trk .tMedals{display:none;}
+  .tName{font-size:16px;}
+  .opts .row{flex-wrap:wrap;}
+  .scrFoot{position:sticky;bottom:-16px;margin:0 -14px -16px;padding:12px 14px calc(12px + var(--safe-b));background:linear-gradient(180deg,rgba(19,43,66,0),rgba(19,43,66,.96) 30%);}
+  .scrFoot .onBtns{width:100%;}
+  .scrFoot .go{flex:1;}
+  .kartChips{grid-template-columns:repeat(3,minmax(0,1fr));}
+}
+/* phones in landscape: everything tighter */
+@media (max-height:520px){
+  #menu{padding:8px max(10px,var(--safe-r)) 8px max(10px,var(--safe-l));place-items:start center;}
+  .screen{padding:12px 16px;gap:10px;border-radius:14px;}
+  .scrHead h1{font-size:26px;}.scrHead h2{font-size:22px;}
+  .steps li{padding:3px 8px;font-size:11px;}
+  .blurb{display:none;}
+  .tracks{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+  .trk{padding:8px;gap:4px;}
+  .tmap{max-height:74px;aspect-ratio:auto;height:74px;}
+  .tDesc,.tMedals{display:none;}
+  .tName{font-size:15px;}
+  .tFacts span{font-size:11px;padding:2px 6px;}
+  .opts{grid-template-columns:1fr 1fr;gap:6px;}
+  .row button{padding:6px 8px;font-size:12px;}
+  .acct{padding:6px 10px;font-size:12px;}
+  .go{font-size:18px;padding:10px 18px;}
+  .kartPick{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;}
+  .kartStage{min-height:170px;}
+  .kartInfo{gap:4px;}.kartInfo h3{font-size:22px;}.kartInfo p{font-size:13px;min-height:0;}
+  .stats{gap:5px 10px;}.stats dd i{height:8px;}
+  .kartChips{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;}
+  .kartChips button{padding:6px 4px;font-size:11px;}
+  .furRow button{padding:3px 8px;font-size:11px;}
+  .card{padding:16px;gap:10px;}.card h1{font-size:28px;}
+  .trk .tMedals,.trk .tDesc{display:none;}
+  .kartInfo #kartTag,.kartInfo .trackLine,.kartInfo .owner{display:none;}
+  .kartInfo .label{font-size:10px;}
+  .kartStage{min-height:0;height:180px;}
+  .stats{margin-top:2px;}
+  #scrKart .kartChips button{padding:5px 4px;}
+  .scrFoot{position:sticky;bottom:-12px;margin:0 -16px -12px;padding:8px 16px calc(8px + var(--safe-b));background:linear-gradient(180deg,rgba(19,43,66,0),rgba(19,43,66,.96) 35%);z-index:2;}
+  .standings li{padding:5px 10px;}
+}
 /* race extras */
 #chat{top:calc(96px + var(--safe-t));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:20px;background:var(--panel);backdrop-filter:blur(6px);font-size:14px;font-weight:600;opacity:0;transition:opacity .25s;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis;}
 #chat.on{opacity:1;}
@@ -302,9 +391,14 @@ body.inMenu .hud,body.inMenu #muteBtn{display:none !important;}
 <div id="whiteout" aria-hidden="true"></div>
 
 <div id="touch" aria-hidden="true">
-  <div class="grp"><button data-k="left">◀</button><button data-k="right">▶</button></div>
-  <div class="grp"><button data-k="item">ITEM</button><button data-k="drift">DRIFT</button><button data-k="brake">BRAKE</button><button data-k="gas">GAS</button></div>
+  <div class="steerZone" id="steerZone"><div class="steerHint"><span class="steerKnob" id="steerKnob"></span></div></div>
+  <div class="tBtns">
+    <button type="button" class="tItem" data-k="item"><b id="tItemIco">·</b><small>ITEM</small><span class="n" id="tItemN"></span></button>
+    <button type="button" class="tBrake" data-k="brake">BRAKE</button>
+    <button type="button" class="tDrift" data-k="drift" id="tDrift">DRIFT</button>
+  </div>
 </div>
+<div id="rotate"><div><span>📱</span><b>Turn your phone sideways</b><p>The race plays in landscape.</p></div></div>
 
 <div id="menu">
   <!-- step 1: track, race mode and rivals -->
@@ -478,8 +572,11 @@ const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147
 
 // ---------- renderer / scene ----------
 const canvas = document.getElementById('game');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const MOBILE = /[?&]touch=1/.test(location.search) || matchMedia('(pointer: coarse)').matches;
+// phones: no MSAA (their pixel density hides the jaggies), a capped resolution, smaller shadows, fewer snowflakes
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !MOBILE, powerPreference: 'high-performance' });
+const quality = { max: Math.min(devicePixelRatio, MOBILE ? 1.6 : 2), pr: Math.min(devicePixelRatio, MOBILE ? 1.35 : 2), t: 0, frames: 0, slow: 0 };
+renderer.setPixelRatio(quality.pr);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputEncoding = THREE.sRGBEncoding;
@@ -487,14 +584,14 @@ renderer.outputEncoding = THREE.sRGBEncoding;
 const scene = new THREE.Scene();
 const SKY = 0xbcd6ea;
 scene.background = new THREE.Color(SKY);
-scene.fog = new THREE.Fog(SKY, 60, 330);
+scene.fog = MOBILE ? new THREE.Fog(SKY, 50, 250) : new THREE.Fog(SKY, 60, 330);
 
-const camera = new THREE.PerspectiveCamera(68, 1, 0.1, 1200);
+const camera = new THREE.PerspectiveCamera(68, 1, 0.1, MOBILE ? 420 : 1200);
 
 scene.add(new THREE.HemisphereLight(0xe6f2ff, 0x8aa6bf, 0.75));
 const sun = new THREE.DirectionalLight(0xfff1dc, 0.95);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048);
 const sc = sun.shadow.camera; sc.left = -45; sc.right = 45; sc.top = 45; sc.bottom = -45; sc.near = 1; sc.far = 200;
 sun.shadow.bias = -0.0008;
 scene.add(sun, sun.target);
@@ -1386,7 +1483,7 @@ function emit(x, y, z, vx, vy, vz) {
   spray.pos.set([x, y, z], i * 3); spray.vel.set([vx, vy, vz], i * 3); spray.life[i] = 0.5 + Math.random() * 0.4;
 }
 
-const FLAKES = reduceMotion ? 0 : 1600;
+const FLAKES = reduceMotion ? 0 : MOBILE ? 500 : 1600;
 const flakePos = new Float32Array(FLAKES * 3), flakeSpd = new Float32Array(FLAKES);
 for (let i = 0; i < FLAKES; i++) {
   flakePos[i * 3] = (Math.random() - 0.5) * 140; flakePos[i * 3 + 1] = Math.random() * 50; flakePos[i * 3 + 2] = (Math.random() - 0.5) * 140;
@@ -1542,6 +1639,7 @@ const SFX = {
   unlock: g => [523, 784, 1047, 1568].forEach((f, i) => tone(f, 0.3, { type: 'triangle', vol: 0.12, at: audio.ctx.currentTime + i * 0.1, gain: g })),
 };
 function play(name, x, z) {   // events away from Lofi fade with distance (and are skipped when far)
+  if (x == null && TOUCH && HAPTIC[name] && navigator.vibrate) try { navigator.vibrate(HAPTIC[name]); } catch (e) {}   // a buzz on phones
   if (!audio.ctx || settings.muted) return;
   let g = 1;
   if (x != null) { const d = Math.hypot(x - car.x, z - car.z); if (d > 70) return; g = Math.max(0.15, 1 - d / 70); }
@@ -1586,6 +1684,15 @@ function startMusic() {
 }
 
 // ---------- input ----------
+// phones and tablets (or ?touch=1 to try the touch layout on a computer)
+const TOUCH = /[?&]touch=1/.test(location.search) || matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && 'ontouchstart' in window);
+if (TOUCH) document.body.classList.add('touch');
+const HAPTIC = { bonk: 40, spin: [60, 40, 60], boost: 25, pickup: 15, splat: 50, land: 30, block: 30 };
+async function goLandscape() {   // full screen and landscape where the browser allows it (Android); iPhones just rotate
+  if (!TOUCH) return;
+  try { if (!document.fullscreenElement && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch (e) {}
+  try { if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape'); } catch (e) {}
+}
 const keys = {};
 const touch = { left: false, right: false, gas: false, brake: false, drift: false, item: false };
 addEventListener('keydown', e => {
@@ -1607,6 +1714,27 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+// slide-to-steer: the first touch on the left half sets the centre; sliding ±70 px is full lock
+const steerPad = { id: null, x0: 0, v: 0 };
+{
+  const zone = document.getElementById('steerZone'), knob = document.getElementById('steerKnob');   // ($ isn't defined yet here)
+  const move = e => {
+    if (e.pointerId !== steerPad.id) return;
+    steerPad.v = clamp((e.clientX - steerPad.x0) / 70, -1, 1);
+    knob.style.transform = `translateX(${steerPad.v * 62}px)`;
+  };
+  const end = e => {
+    if (e.pointerId !== steerPad.id) return;
+    steerPad.id = null; steerPad.v = 0; knob.style.transform = ''; zone.classList.remove('on');
+  };
+  zone.addEventListener('pointerdown', e => {
+    e.preventDefault(); initAudio();
+    steerPad.id = e.pointerId; steerPad.x0 = e.clientX; steerPad.v = 0; zone.classList.add('on');
+    try { zone.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  zone.addEventListener('pointermove', move);
+  zone.addEventListener('pointerup', end); zone.addEventListener('pointercancel', end);
+}
 document.querySelectorAll('#touch button').forEach(b => {
   const k = b.dataset.k;
   const on = e => {
@@ -1614,19 +1742,23 @@ document.querySelectorAll('#touch button').forEach(b => {
     if (k === 'item' && state.mode === 'race' && car.finish == null && car.spin <= 0) useItem(car);
   };
   const off = e => { e.preventDefault(); touch[k] = false; b.classList.remove('on'); };
-  b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off);
-  b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off);
+  b.addEventListener('pointerdown', e => { try { b.setPointerCapture(e.pointerId); } catch (err) {} on(e); }); b.addEventListener('pointerup', off);
+  b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
+  b.addEventListener('contextmenu', e => e.preventDefault());
 });
 function readInput() {
   const left = keys.KeyA || keys.ArrowLeft || touch.left, right = keys.KeyD || keys.ArrowRight || touch.right;
+  const keySteer = (right ? 1 : 0) - (left ? 1 : 0);
   return {
-    throttle: (keys.KeyW || keys.ArrowUp || touch.gas) ? 1 : 0,
+    // on touch screens the gas is automatic (hold BRAKE to slow down or reverse)
+    throttle: (keys.KeyW || keys.ArrowUp || touch.gas || (TOUCH && !touch.brake)) ? 1 : 0,
     brake: (keys.KeyS || keys.ArrowDown || touch.brake) ? 1 : 0,
-    steer: (right ? 1 : 0) - (left ? 1 : 0),
+    steer: keySteer || steerPad.v,
     drift: !!(keys.Space || keys.ShiftLeft || keys.ShiftRight || touch.drift),
   };
 }
-function gasHeld() { return !!(keys.KeyW || keys.ArrowUp || touch.gas); }
+// during the countdown the DRIFT button is the GO button: pressing it counts as revving for the rocket start
+function gasHeld() { return !!(keys.KeyW || keys.ArrowUp || touch.gas || (TOUCH && touch.drift)); }
 
 // ---------- kart line-up: each kart's stats (1-5, every kart totals 18) tune the physics a little ----------
 const KARTS = {
@@ -2520,9 +2652,15 @@ function updateHud(dt) {
     $('itemName').textContent = it ? it.label + (car.item === 'triple' ? ' ×' + (car.ammo || 3) : '') : 'No item';
     $('itemIco').style.background = it ? it.color : 'transparent';
     $('itemIco').textContent = it ? it.glyph : '';
+    $('tItemIco').textContent = it ? it.glyph : '·';
+    $('tItemN').textContent = car.bag.length ? '+' + car.bag.length : '';
     $('slot').classList.toggle('has', !!it);
   }
   if (state.msgT > 0) { state.msgT -= dt; if (state.msgT <= 0) hud.msg.innerHTML = ''; }
+  if (TOUCH) {
+    const go = state.mode === 'count';
+    if (hud.goState !== go) { hud.goState = go; $('tDrift').textContent = go ? 'GO!' : 'DRIFT'; $('tDrift').classList.toggle('go', go); }
+  }
   drawMap();
 }
 
@@ -2593,7 +2731,7 @@ function refreshBests() {
 }
 function showMenu(screen) {
   $('menu').hidden = false; $('results').hidden = true;
-  document.body.classList.add('inMenu');
+  document.body.classList.add('inMenu'); document.body.classList.remove('racing');
   $('scrTrack').hidden = screen !== 'track'; $('scrKart').hidden = screen !== 'kart'; $('scrOnline').hidden = screen !== 'online';
   if (screen === 'online') renderLobby();
   if (screen === 'kart') { startBtn.dataset.online = net.room ? '1' : ''; $('toTrack').textContent = net.room ? '← Lobby' : '← Track'; }
@@ -2657,7 +2795,7 @@ function renderKartView(dt) {
   const kv = kartView, cv = $('kartView');
   if (!kv.r) {
     kv.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
-    kv.r.setPixelRatio(Math.min(devicePixelRatio, 2)); kv.r.outputEncoding = THREE.sRGBEncoding;
+    kv.r.setPixelRatio(Math.min(devicePixelRatio, MOBILE ? 1.5 : 2)); kv.r.outputEncoding = THREE.sRGBEncoding;
     kv.scene = new THREE.Scene();
     kv.scene.add(new THREE.HemisphereLight(0xeef6ff, 0x8aa6bf, 0.85));
     const key = new THREE.DirectionalLight(0xfff1dc, 0.95); key.position.set(4, 8, 6); kv.scene.add(key);
@@ -2718,7 +2856,8 @@ function startRun() {
   if (!unlocked('kart', settings.kart)) return;
   initAudio();
   $('menu').hidden = true; $('results').hidden = true;
-  document.body.classList.remove('inMenu');
+  document.body.classList.remove('inMenu'); document.body.classList.add('racing');
+  goLandscape();
   car.ai = null;
   applyMode();
   gridUp(true);
@@ -2790,7 +2929,7 @@ function renderResults() {
     `<li class="${c === car ? 'me' : ''}"><span class="p">${ord(k + 1)}</span><span class="dot" style="background:${c.color}"></span>` +
     `<span>${c.name}</span><span class="t">${c.finish != null ? fmt(c.finish) : 'Still racing'}</span></li>`).join('');
 }
-function showResults() { renderResults(); $('results').hidden = false; $('again').focus(); }
+function showResults() { renderResults(); $('results').hidden = false; document.body.classList.remove('racing'); for (const k in touch) touch[k] = false; $('again').focus(); }
 $('menuBtn').addEventListener('click', () => {
   if (net.room) netLeave();
   cup = null;
@@ -2991,6 +3130,18 @@ function frame(now) {
   updateAudio(realDt);
   updateHud(realDt);
   updateChat(realDt);
+  if (state.mode === 'race' || state.mode === 'count') {
+    quality.t += (now - (quality.last || now)) / 1000; quality.frames++;
+    if (quality.t >= 2) {
+      const ms = quality.t * 1000 / quality.frames;
+      let pr = quality.pr;
+      if (ms > 24 && pr > 0.7) pr = Math.max(0.7, pr - 0.15);
+      else if (ms < 15 && pr < quality.max) pr = Math.min(quality.max, pr + 0.1);
+      if (pr !== quality.pr && !document.hidden) { quality.pr = pr; renderer.setPixelRatio(pr); resize(); }
+      quality.t = 0; quality.frames = 0;
+    }
+  }
+  quality.last = now;
   renderer.render(scene, camera);
   renderKartView(realDt);
   requestAnimationFrame(frame);
