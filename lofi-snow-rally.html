@@ -131,7 +131,7 @@ body.touch.racing #touch{display:block;}
 body.touch #itemBox{display:none;}
 body.touch .keysBox{display:none;}   /* keyboard controls don't apply on a phone */
 body.touch #muteBtn{left:auto;right:calc(14px + var(--safe-r));bottom:auto;top:calc(128px + var(--safe-t));}
-body.touch #dash{right:auto;left:50%;transform:translateX(-50%) scale(.82);transform-origin:bottom center;bottom:calc(6px + var(--safe-b));}
+body.touch #dash{right:auto;left:50%;transform:translateX(-50%) scale(.64);transform-origin:bottom center;bottom:calc(4px + var(--safe-b));background:rgba(12,30,48,.45);}   /* small and see-through: the road ahead stays visible */
 body.touch #board{display:none;}
 body.touch #map{width:104px;height:104px;}
 body.touch #pos{font-size:34px;}
@@ -573,10 +573,37 @@ const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147
 // ---------- renderer / scene ----------
 const canvas = document.getElementById('game');
 const MOBILE = /[?&]touch=1/.test(location.search) || matchMedia('(pointer: coarse)').matches;
-// phones: no MSAA (their pixel density hides the jaggies), a capped resolution, smaller shadows, fewer snowflakes
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: !MOBILE, powerPreference: 'high-performance' });
-const quality = { max: Math.min(devicePixelRatio, MOBILE ? 1.6 : 2), pr: Math.min(devicePixelRatio, MOBILE ? 1.35 : 2), t: 0, frames: 0, slow: 0 };
-renderer.setPixelRatio(quality.pr);
+// Sharp and clean: draw at the screen's own resolution (capped at 2x: past that a phone can't tell, and it costs a lot)
+// with MSAA smoothing the edges. If a device can't hold the frame rate, the quality ladder below gives up
+// shadow detail first, then shadows, and only then a little resolution.
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+const FULL_PR = Math.min(devicePixelRatio || 1, 2);
+const LADDER = [   // best first
+  { pr: FULL_PR, shadow: 2048, shadows: true },
+  { pr: FULL_PR, shadow: 1024, shadows: true },
+  { pr: FULL_PR, shadow: 1024, shadows: false },
+  { pr: Math.min(FULL_PR, 1.6), shadow: 1024, shadows: false },
+  { pr: Math.min(FULL_PR, 1.3), shadow: 1024, shadows: false },
+  { pr: Math.min(FULL_PR, 1.0), shadow: 1024, shadows: false },
+];
+const quality = { level: 0, t: 0, frames: 0, good: 0 };
+renderer.setPixelRatio(FULL_PR);
+const MAX_ANISO = renderer.capabilities.getMaxAnisotropy();
+// crisp textures when seen at a low angle (the road and snow stretching away), on every texture in a model
+function sharpen(root) {
+  root.traverse(o => {
+    if (!o.isMesh && !o.isSprite) return;
+    for (const m of [].concat(o.material || [])) {
+      for (const key of ['map', 'normalMap', 'roughnessMap', 'emissiveMap', 'alphaMap']) {
+        const t = m[key];
+        if (t && t.anisotropy !== MAX_ANISO && t.magFilter !== THREE.NearestFilter) { t.anisotropy = MAX_ANISO; t.needsUpdate = true; }
+      }
+      // cut-out leaves and billboards: smooth their edges with MSAA instead of a hard jagged cut
+      if (m.alphaTest > 0 && 'alphaToCoverage' in m && !m.alphaToCoverage) { m.alphaToCoverage = true; m.needsUpdate = true; }
+    }
+  });
+  return root;
+}
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputEncoding = THREE.sRGBEncoding;
@@ -584,18 +611,29 @@ renderer.outputEncoding = THREE.sRGBEncoding;
 const scene = new THREE.Scene();
 const SKY = 0xbcd6ea;
 scene.background = new THREE.Color(SKY);
-scene.fog = MOBILE ? new THREE.Fog(SKY, 50, 250) : new THREE.Fog(SKY, 60, 330);
+scene.fog = new THREE.Fog(SKY, 60, MOBILE ? 300 : 330);
 
-const camera = new THREE.PerspectiveCamera(68, 1, 0.1, MOBILE ? 420 : 1200);
+const camera = new THREE.PerspectiveCamera(68, 1, 0.1, MOBILE ? 800 : 1200);
 
 scene.add(new THREE.HemisphereLight(0xe6f2ff, 0x8aa6bf, 0.75));
 const sun = new THREE.DirectionalLight(0xfff1dc, 0.95);
 sun.castShadow = true;
-sun.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048);
-const sc = sun.shadow.camera; sc.left = -45; sc.right = 45; sc.top = 45; sc.bottom = -45; sc.near = 1; sc.far = 200;
+sun.shadow.mapSize.set(2048, 2048);
+const sc = sun.shadow.camera; sc.left = -34; sc.right = 34; sc.top = 34; sc.bottom = -34; sc.near = 1; sc.far = 200;
 sun.shadow.bias = -0.0008;
 scene.add(sun, sun.target);
 
+function applyQuality(level) {
+  const L = LADDER[level], prev = LADDER[quality.level];
+  quality.level = level;
+  if (L.shadow !== sun.shadow.mapSize.x) {   // a new shadow map size needs a fresh map
+    sun.shadow.mapSize.set(L.shadow, L.shadow);
+    if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+  }
+  sun.castShadow = L.shadows;
+  if (L.pr !== renderer.getPixelRatio()) { renderer.setPixelRatio(L.pr); resize(); }
+  return prev;
+}
 function resize() {
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false);
@@ -1440,7 +1478,7 @@ function hueShifted(base, hue) {
   };
   const ready = () => { if (!loaded.green) return; outlineMatRef = outlineMat; kartKit = loaded; assignKarts(); };
   for (const [id, file] of Object.entries(KART_FILES)) {
-    fetchGLB(file).then(g => { loaded[id] = toonify(g.scene); ready(); })
+    fetchGLB(file).then(g => { loaded[id] = sharpen(toonify(g.scene)); ready(); })
       .catch(e => { console.warn(`Kart "${id}" failed to load` + (id === 'green' ? ', using the placeholder sled.' : '.'), e); if (id !== 'green') dropKart(id); });
   }
 })();
@@ -1795,10 +1833,10 @@ const ais = RIVALS.map(r => newKart(r.name, r.color, { ai: { skill: r.skill, lan
 const karts = [car, ...ais];
 
 function nameTag(text, color) {
-  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64;
-  const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding;
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128;
+  const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = MAX_ANISO;
   const draw = () => {
-    const g = cv.getContext('2d'); g.clearRect(0, 0, 256, 64);
+    const g = cv.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 256, 64);
     g.font = '800 32px Rubik, system-ui, sans-serif';
     const w = Math.min(240, g.measureText(text).width + 64), x0 = (256 - w) / 2;
     g.fillStyle = 'rgba(12,30,48,.82)'; g.beginPath(); g.moveTo(x0 + 18, 8); g.arcTo(x0 + w, 8, x0 + w, 56, 24); g.arcTo(x0 + w, 56, x0, 56, 24);
@@ -2666,6 +2704,7 @@ function updateHud(dt) {
 
 // ---------- flow ----------
 function onTrackChanged() {   // called by selectTrack once the new track is in the scene
+  sharpen(trackGroup);
   clearItems();
   rebuildMap();
   gridUp();
@@ -2795,7 +2834,7 @@ function renderKartView(dt) {
   const kv = kartView, cv = $('kartView');
   if (!kv.r) {
     kv.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
-    kv.r.setPixelRatio(Math.min(devicePixelRatio, MOBILE ? 1.5 : 2)); kv.r.outputEncoding = THREE.sRGBEncoding;
+    kv.r.setPixelRatio(FULL_PR); kv.r.outputEncoding = THREE.sRGBEncoding;
     kv.scene = new THREE.Scene();
     kv.scene.add(new THREE.HemisphereLight(0xeef6ff, 0x8aa6bf, 0.85));
     const key = new THREE.DirectionalLight(0xfff1dc, 0.95); key.position.set(4, 8, 6); kv.scene.add(key);
@@ -3133,11 +3172,13 @@ function frame(now) {
   if (state.mode === 'race' || state.mode === 'count') {
     quality.t += (now - (quality.last || now)) / 1000; quality.frames++;
     if (quality.t >= 2) {
+      // under ~45 fps: one step down the ladder; comfortably over 60 fps for 6 s: one step back up
       const ms = quality.t * 1000 / quality.frames;
-      let pr = quality.pr;
-      if (ms > 24 && pr > 0.7) pr = Math.max(0.7, pr - 0.15);
-      else if (ms < 15 && pr < quality.max) pr = Math.min(quality.max, pr + 0.1);
-      if (pr !== quality.pr && !document.hidden) { quality.pr = pr; renderer.setPixelRatio(pr); resize(); }
+      if (!document.hidden && quality.frames > 20) {
+        if (ms > 22 && quality.level < LADDER.length - 1) { applyQuality(quality.level + 1); quality.good = 0; }
+        else if (ms < 13.5 && quality.level > 0) { if (++quality.good >= 3) { applyQuality(quality.level - 1); quality.good = 0; } }
+        else quality.good = 0;
+      }
       quality.t = 0; quality.frames = 0;
     }
   }
