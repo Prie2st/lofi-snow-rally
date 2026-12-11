@@ -380,6 +380,48 @@ body.lefty .tLook{right:auto;left:calc(14px + var(--safe-l));}
 body.racing.online #emotes{display:flex;}
 #emotes button{width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(12,30,48,.6);font-size:20px;padding:0;}
 body.lefty #emotes{left:auto;right:calc(70px + var(--safe-r));}
+/* menu: top bar, home, mode */
+.menuTop{position:fixed;z-index:6;top:calc(10px + var(--safe-t));left:calc(10px + var(--safe-l));right:calc(10px + var(--safe-r));display:flex;gap:8px;align-items:center;pointer-events:none;}
+.menuTop > *{pointer-events:auto;}
+.menuTop .grow{flex:1;pointer-events:none;}
+.menuTop button{background:var(--panel);backdrop-filter:blur(8px);border:1px solid var(--line);color:var(--snow);border-radius:12px;padding:9px 14px;font-weight:700;font-size:14px;}
+.menuTop button[hidden]{display:none;}
+#menu{padding-top:calc(62px + var(--safe-t)) !important;}
+.home{width:min(760px,100%);text-align:center;justify-items:center;}
+.home .logo{margin:0;font-family:var(--font-display);font-weight:400;font-size:clamp(40px,9vw,72px);line-height:.95;}
+.home .logo span{color:var(--ice);}
+.home .blurb{margin:0 auto;text-align:center;}
+.playCards{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;}
+.playCard,.modeCard{display:grid;justify-items:center;align-content:center;gap:6px;padding:22px 16px;border-radius:18px;border:2px solid var(--line);background:rgba(255,255,255,.06);color:var(--snow);text-align:center;transition:transform .15s,border-color .15s,background .15s;}
+.playCard:hover,.modeCard:hover{transform:translateY(-2px);border-color:rgba(124,196,232,.7);}
+.playCard .pIcon,.modeCard .pIcon{font-size:44px;line-height:1;}
+.playCard b,.modeCard b{font-family:var(--font-display);font-weight:400;font-size:24px;}
+.playCard small,.modeCard small{color:#c4d7e6;font-size:13px;line-height:1.4;max-width:30ch;}
+.playCard{min-height:170px;background:linear-gradient(160deg,rgba(255,197,61,.22),rgba(255,197,61,.05));border-color:rgba(255,197,61,.5);}
+.playCard.online{background:linear-gradient(160deg,rgba(124,196,232,.25),rgba(124,196,232,.05));border-color:rgba(124,196,232,.55);}
+.home .dailyCard,.home .acct{width:100%;box-sizing:border-box;text-align:left;}
+.modeCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+.modeCard.on{border-color:var(--gold);background:rgba(255,197,61,.14);}
+#scrMode #diffRow{max-width:520px;}
+#scrSettings .keysBox,#scrSettings .creditBox{border-top:1px solid var(--line);padding-top:10px;}
+@media (max-width:560px){
+  .playCards,.modeCards{grid-template-columns:1fr;}
+  .playCard{min-height:0;padding:16px;grid-template-columns:auto 1fr;justify-items:start;text-align:left;column-gap:14px;}
+  .playCard .pIcon{grid-row:1 / span 2;font-size:36px;}
+  .modeCard{grid-template-columns:auto 1fr;justify-items:start;text-align:left;column-gap:12px;padding:14px;}
+  .modeCard .pIcon{grid-row:1 / span 2;font-size:30px;}
+  .playCard b,.modeCard b{font-size:20px;}
+}
+@media (max-height:520px){
+  #menu{padding-top:calc(52px + var(--safe-t)) !important;}
+  .menuTop button{padding:6px 10px;font-size:12px;}
+  .home .logo{font-size:34px;}
+  .home .blurb{display:none;}
+  .playCard{min-height:0;padding:12px;}
+  .playCard .pIcon,.modeCard .pIcon{font-size:30px;}
+  .playCard b,.modeCard b{font-size:18px;}
+  .modeCard{padding:12px;}
+}
 /* race extras */
 #chat{top:calc(96px + var(--safe-t));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:20px;background:var(--panel);backdrop-filter:blur(6px);font-size:14px;font-weight:600;opacity:0;transition:opacity .25s;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis;}
 #chat.on{opacity:1;}
@@ -491,13 +533,52 @@ body.lefty #emotes{left:auto;right:calc(70px + var(--safe-r));}
 <div id="rotate"><div><span>📱</span><b>Turn your phone sideways</b><p>The race plays in landscape.</p></div></div>
 
 <div id="menu">
-  <!-- step 1: track, race mode and rivals -->
+  <nav class="menuTop" aria-label="Menu">
+    <button id="menuBack" class="ghost" type="button">← Back</button>
+    <span class="grow"></span>
+    <button id="toBoard" class="ghost" type="button">🏆 Leaderboard</button>
+    <button id="toSettings" class="ghost" type="button" aria-label="Settings">⚙️</button>
+  </nav>
+
+  <!-- home: offline or online -->
+  <section class="screen home" id="scrHome" aria-labelledby="homeTitle">
+    <h1 id="homeTitle" class="logo">Lofi <span>Snow</span> Rally</h1>
+    <p class="blurb">Drift through snowy forests, grab ice crystals and race Lofi’s yeti friends.</p>
+    <div class="playCards">
+      <button type="button" class="playCard" id="goOffline"><span class="pIcon">🏁</span><b>Play offline</b><small>Race the yeti rivals, chase lap records, win the Snow Cup</small></button>
+      <button type="button" class="playCard online" id="goOnline"><span class="pIcon">🌐</span><b>Play online</b><small>Race up to 3 friends with a room code, or jump into a quick race</small></button>
+    </div>
+    <div class="dailyCard" id="dailyCard"></div>
+    <div class="acct" id="acct" hidden aria-live="polite">
+      <span id="acctText">Sign in to get your own Sui wallet (testnet) for the leaderboard.</span>
+      <span><button type="button" id="acctBtn" class="gbtn"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.2 5.6c4.2-3.9 7.1-9.6 7.1-17.1z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.2-5.6c-2.2 1.5-5.1 2.4-8.7 2.4-6.4 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Sign in with Google</button></span>
+    </div>
+  </section>
+
+  <!-- offline step 1: mode -->
+  <section class="screen" id="scrMode" hidden aria-labelledby="modeTitle">
+    <header class="scrHead">
+      <h2 id="modeTitle">Choose a mode</h2>
+      <ol class="steps"><li class="on">1 · Mode</li><li>2 · Track</li><li>3 · Kart</li></ol>
+    </header>
+    <div class="modeCards" role="radiogroup" aria-label="Mode">
+      <button type="button" class="modeCard" data-mode="race" role="radio"><span class="pIcon">🏎️</span><b>Race</b><small>Three yeti rivals, items on. First across the line wins.</small></button>
+      <button type="button" class="modeCard" data-mode="trial" role="radio"><span class="pIcon">⏱️</span><b>Time trial</b><small>Just you and your ghost. Earn medals and a spot on the global leaderboard.</small></button>
+      <button type="button" class="modeCard" data-mode="cup" role="radio"><span class="pIcon">🏆</span><b>Snow Cup</b><small>All three tracks in a row. Points for every finish, a trophy for the winner.</small></button>
+    </div>
+      <div class="row" id="diffRow" role="radiogroup" aria-label="Rivals"><span class="label">Rivals</span>
+        <button type="button" data-opt="diff" data-val="chill" role="radio">Chill</button>
+        <button type="button" data-opt="diff" data-val="normal" role="radio">Normal</button>
+        <button type="button" data-opt="diff" data-val="blizzard" role="radio">Blizzard</button></div>
+    <p class="cupNote" id="cupNote" hidden>🏆 <b>Snow Cup:</b> all three tracks in a row, Snow Trail → Bridge Circuit → Circuit C. Points per race: 10 · 7 · 5 · 3. Most points takes the trophy.</p>
+  </section>
+
+  <!-- offline step 2: track -->
   <section class="screen" id="scrTrack" aria-labelledby="title">
     <header class="scrHead">
-      <h1 id="title">Lofi <span>Snow</span> Rally</h1>
-      <ol class="steps"><li class="on">1 · Track</li><li>2 · Kart</li><li>3 · Race</li></ol>
+      <h2 id="title">Choose a track</h2>
+      <ol class="steps"><li class="done">1 · Mode</li><li class="on">2 · Track</li><li>3 · Kart</li></ol>
     </header>
-    <p class="blurb">Race three yeti rivals: Blizz drives hard, Mochi lives for items, Tundra guards the lead. Drift for boosts, grab ice crystals, and hit the gas on “1” for a rocket start.</p>
     <div class="tracks" role="radiogroup" aria-label="Track">
       <button type="button" class="trk on" data-track="snow" role="radio" aria-checked="true">
         <svg class="tmap" viewBox="0 0 220 150" aria-hidden="true"><path class="tEdge" d="M182 78L183 81L183 85L183 88L182 92L182 96L180 99L179 103L176 106L174 109L172 112L169 114L166 117L163 119L161 121L157 124L154 126L151 127L148 129L144 130L140 132L137 133L133 134L129 135L126 136L122 136L118 136L115 136L111 136L107 135L103 134L100 133L97 131L93 129L90 127L88 125L85 122L82 119L80 116L79 113L78 109L77 105L75 102L74 99L72 95L70 92L68 89L65 86L62 84L59 82L56 80L53 77L51 74L48 71L46 69L43 66L41 62L40 59L38 56L37 52L37 48L37 45L37 41L38 37L39 34L40 30L42 27L45 24L48 22L51 20L55 18L58 17L61 16L65 15L69 14L72 14L76 14L80 15L84 16L87 17L91 18L94 19L98 21L101 22L104 24L107 27L110 29L113 32L116 35L118 37L121 39L123 42L126 45L129 48L132 49L135 50L139 51L143 52L146 53L150 54L154 55L157 56L161 57L165 59L168 60L171 63L173 65L176 68L178 71L180 74Z"/><path class="tRoad" d="M182 78L183 81L183 85L183 88L182 92L182 96L180 99L179 103L176 106L174 109L172 112L169 114L166 117L163 119L161 121L157 124L154 126L151 127L148 129L144 130L140 132L137 133L133 134L129 135L126 136L122 136L118 136L115 136L111 136L107 135L103 134L100 133L97 131L93 129L90 127L88 125L85 122L82 119L80 116L79 113L78 109L77 105L75 102L74 99L72 95L70 92L68 89L65 86L62 84L59 82L56 80L53 77L51 74L48 71L46 69L43 66L41 62L40 59L38 56L37 52L37 48L37 45L37 41L38 37L39 34L40 30L42 27L45 24L48 22L51 20L55 18L58 17L61 16L65 15L69 14L72 14L76 14L80 15L84 16L87 17L91 18L94 19L98 21L101 22L104 24L107 27L110 29L113 32L116 35L118 37L121 39L123 42L126 45L129 48L132 49L135 50L139 51L143 52L146 53L150 54L154 55L157 56L161 57L165 59L168 60L171 63L173 65L176 68L178 71L180 74Z"/><circle class="tStart" r="6" cx="182" cy="78"/></svg>
@@ -524,42 +605,9 @@ body.lefty #emotes{left:auto;right:calc(70px + var(--safe-r));}
         <span class="tMedals" data-medals="circuit"></span>
       </button>
     </div>
-    <div class="dailyCard" id="dailyCard"></div>
-    <p class="cupNote" id="cupNote" hidden>🏆 <b>Snow Cup:</b> all three tracks in a row, Snow Trail → Bridge Circuit → Circuit C. Points per race: 10 · 7 · 5 · 3. Most points takes the trophy.</p>
-    <div class="opts">
-      <div class="row" role="radiogroup" aria-label="Mode"><span class="label">Mode</span>
-        <button type="button" data-opt="mode" data-val="race" role="radio">Race</button>
-        <button type="button" data-opt="mode" data-val="trial" role="radio">Time trial</button>
-        <button type="button" data-opt="mode" data-val="cup" role="radio">Snow Cup</button></div>
-      <div class="row" id="diffRow" role="radiogroup" aria-label="Rivals"><span class="label">Rivals</span>
-        <button type="button" data-opt="diff" data-val="chill" role="radio">Chill</button>
-        <button type="button" data-opt="diff" data-val="normal" role="radio">Normal</button>
-        <button type="button" data-opt="diff" data-val="blizzard" role="radio">Blizzard</button></div>
-    </div>
-    <div class="acct" id="acct" hidden aria-live="polite">
-      <span id="acctText">Sign in to get your own Sui wallet (testnet) for the leaderboard.</span>
-      <span><button type="button" id="acctBtn" class="gbtn"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.2 5.6c4.2-3.9 7.1-9.6 7.1-17.1z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.2-5.6c-2.2 1.5-5.1 2.4-8.7 2.4-6.4 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Sign in with Google</button></span>
-    </div>
     <div class="scrFoot">
-      <details class="keysBox">
-        <summary>Controls</summary>
-        <div class="keys">
-          <kbd>W / ↑</kbd><span>Accelerate (press on “1” for a rocket start)</span>
-          <kbd>S / ↓</kbd><span>Brake and reverse</span>
-          <kbd>A D / ← →</kbd><span>Steer</span>
-          <kbd>Space / Shift</kbd><span>Hold to drift, release to boost</span>
-          <kbd>E</kbd><span>Use item (drive through ice crystals; carry up to 3)</span>
-          <kbd>R</kbd><span>Reset to the trail</span>
-          <kbd>M</kbd><span>Sound on or off</span>
-        </div>
-      </details>
-      <span class="onBtns"><button id="toSettings" class="ghost" type="button" aria-label="Settings">⚙️</button><button id="toBoard" class="ghost" type="button">🏆 Leaderboard</button><button id="toOnline" class="ghost" type="button">🌐 Online race</button><button id="toKart" class="go" type="button">Choose kart →</button></span>
+      <span class="onBtns"><button id="toKart" class="go" type="button">Choose kart →</button></span>
     </div>
-    <details class="creditBox"><summary>Credits</summary><p>Karts: <a href="https://sketchfab.com/3d-models/golf-kart-dae-igp-moustachekart-4c961dfb4e9748539a18d2838d35d1a5" target="_blank" rel="noopener">“Golf Kart | DAE IGP | MoustacheKart”</a> by Félicien Lebegge, <a href="https://sketchfab.com/3d-models/race-kart-pink-style-64054549b90340c28acb0f860410b373" target="_blank" rel="noopener">“Race Kart Pink Style”</a> by Zackery S, <a href="https://sketchfab.com/3d-models/modular-go-kart-35ed6acb8016410d9b2a32d41ef2ca54" target="_blank" rel="noopener">“Modular Go-kart”</a> by Jungle Jim, <a href="https://sketchfab.com/3d-models/cartoonish-go-kart-cb5b6546a26d48cd8c80320c11d24737" target="_blank" rel="noopener">“Cartoonish Go-Kart”</a> by CaptCaviness and <a href="https://sketchfab.com/3d-models/go-kart-d604075bcac04c83ad5eeee208e587e0" target="_blank" rel="noopener">“Go-Kart”</a> by oliogam, all <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, modified (re-shaded, resized, simplified, roof removed).
-    <span id="credScooter">Scooter: <a href="https://sketchfab.com/3d-models/vespa-kart-4e56a4acd32d4d27bd61611c5d475892" target="_blank" rel="noopener">“Vespa-Kart”</a> by Lux87, Sketchfab Standard licence, modified (re-shaded, resized, simplified).</span>
-    Bridge Circuit: <a href="https://sketchfab.com/3d-models/lowpoly-racetrack-a2bd81e85612454c8f978f38f1aae0f2" target="_blank" rel="noopener">“Lowpoly Racetrack”</a> by FSkala, CC BY 4.0, modified (spare pieces removed).
-    Trees: <a href="https://sketchfab.com/3d-models/realistic-fir-trees-pack-lods-gameready-f58e8b6d733e4b0586e5b7db847b89e7" target="_blank" rel="noopener">“Realistic fir trees pack (LODS, gameready)”</a> by LOLIPOP, CC BY 4.0, modified (fewer detail levels, smaller textures).
-    Circuit C: <a href="https://sketchfab.com/3d-models/race-track-c-001-33km-ae5378bd1cde4f13830eec4bf71eb3bd" target="_blank" rel="noopener">“Race Track - C .001 - 3.3km”</a> by Kristo.V, <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a> (non-commercial use only), modified (snow terrain added, re-coloured).</p></details>
   </section>
 
   <!-- settings -->
@@ -575,6 +623,23 @@ body.lefty #emotes{left:auto;right:calc(70px + var(--safe-r));}
       <div class="setRow"><span>Effects volume</span><input type="range" id="setSfx" min="0" max="100" step="5"></div>
       <div class="setRow"><span>Tutorial</span><div class="seg"><button type="button" id="setTutorial">Show the tutorial again</button></div></div>
     </div>
+    <details class="keysBox">
+        <summary>Controls</summary>
+        <div class="keys">
+          <kbd>W / ↑</kbd><span>Accelerate (press on “1” for a rocket start)</span>
+          <kbd>S / ↓</kbd><span>Brake and reverse</span>
+          <kbd>A D / ← →</kbd><span>Steer</span>
+          <kbd>Space / Shift</kbd><span>Hold to drift, release to boost</span>
+          <kbd>E</kbd><span>Use item (drive through ice crystals; carry up to 3)</span>
+          <kbd>R</kbd><span>Reset to the trail</span>
+          <kbd>M</kbd><span>Sound on or off</span>
+        </div>
+      </details>
+    <details class="creditBox"><summary>Credits</summary><p>Karts: <a href="https://sketchfab.com/3d-models/golf-kart-dae-igp-moustachekart-4c961dfb4e9748539a18d2838d35d1a5" target="_blank" rel="noopener">“Golf Kart | DAE IGP | MoustacheKart”</a> by Félicien Lebegge, <a href="https://sketchfab.com/3d-models/race-kart-pink-style-64054549b90340c28acb0f860410b373" target="_blank" rel="noopener">“Race Kart Pink Style”</a> by Zackery S, <a href="https://sketchfab.com/3d-models/modular-go-kart-35ed6acb8016410d9b2a32d41ef2ca54" target="_blank" rel="noopener">“Modular Go-kart”</a> by Jungle Jim, <a href="https://sketchfab.com/3d-models/cartoonish-go-kart-cb5b6546a26d48cd8c80320c11d24737" target="_blank" rel="noopener">“Cartoonish Go-Kart”</a> by CaptCaviness and <a href="https://sketchfab.com/3d-models/go-kart-d604075bcac04c83ad5eeee208e587e0" target="_blank" rel="noopener">“Go-Kart”</a> by oliogam, all <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, modified (re-shaded, resized, simplified, roof removed).
+    <span id="credScooter">Scooter: <a href="https://sketchfab.com/3d-models/vespa-kart-4e56a4acd32d4d27bd61611c5d475892" target="_blank" rel="noopener">“Vespa-Kart”</a> by Lux87, Sketchfab Standard licence, modified (re-shaded, resized, simplified).</span>
+    Bridge Circuit: <a href="https://sketchfab.com/3d-models/lowpoly-racetrack-a2bd81e85612454c8f978f38f1aae0f2" target="_blank" rel="noopener">“Lowpoly Racetrack”</a> by FSkala, CC BY 4.0, modified (spare pieces removed).
+    Trees: <a href="https://sketchfab.com/3d-models/realistic-fir-trees-pack-lods-gameready-f58e8b6d733e4b0586e5b7db847b89e7" target="_blank" rel="noopener">“Realistic fir trees pack (LODS, gameready)”</a> by LOLIPOP, CC BY 4.0, modified (fewer detail levels, smaller textures).
+    Circuit C: <a href="https://sketchfab.com/3d-models/race-track-c-001-33km-ae5378bd1cde4f13830eec4bf71eb3bd" target="_blank" rel="noopener">“Race Track - C .001 - 3.3km”</a> by Kristo.V, <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a> (non-commercial use only), modified (snow terrain added, re-coloured).</p></details>
     <div class="scrFoot"><button id="setBack" class="go" type="button">Done</button></div>
   </section>
 
@@ -636,7 +701,7 @@ body.lefty #emotes{left:auto;right:calc(70px + var(--safe-r));}
   <section class="screen" id="scrKart" hidden aria-labelledby="kartTitle">
     <header class="scrHead">
       <h2 id="kartTitle">Choose your kart</h2>
-      <ol class="steps"><li class="done">1 · Track</li><li class="on">2 · Kart</li><li>3 · Race</li></ol>
+      <ol class="steps"><li class="done">1 · Mode</li><li class="done" id="kartStepTrack">2 · Track</li><li class="on">3 · Kart</li></ol>
     </header>
     <div class="kartPick">
       <div class="kartStage">
@@ -665,7 +730,7 @@ body.lefty #emotes{left:auto;right:calc(70px + var(--safe-r));}
       <button type="button" data-opt="kart" data-val="vespa" role="radio"><i class="sw" style="background:#9cc3e6"></i>Scooter</button>
     </div>
     <div class="scrFoot">
-      <button id="toTrack" class="ghost" type="button">← Track</button>
+      <button id="toTrack" class="ghost" type="button">← Back</button>
       <button id="start" class="go" type="button">Start race</button>
     </div>
   </section>
@@ -678,7 +743,7 @@ body.lefty #emotes{left:auto;right:calc(70px + var(--safe-r));}
     <div class="resExtra" id="resExtra"></div>
     <button id="again" class="go" type="button">Race again</button>
     <button id="shareBtn" class="ghost" type="button">📤 Share result</button>
-    <button id="menuBtn" class="ghost" type="button">Change track or kart</button>
+    <button id="menuBtn" class="ghost" type="button">Menu</button>
   </div>
 </div>
 
@@ -1915,12 +1980,12 @@ addEventListener('keydown', e => {
   if (e.code === 'Enter' && e.target.tagName !== 'BUTTON') {   // a focused button handles Enter itself
     if (!$('results').hidden) $('again').click();
     else if (state.mode === 'menu' && !$('scrTrack').hidden) showMenu('kart');
-    else if (state.mode === 'menu') $('start').click();
+    else if (state.mode === 'menu' && !$('scrKart').hidden) $('start').click();
   }
   if (state.mode === 'menu' && !$('menu').hidden && !$('scrKart').hidden && !e.repeat) {
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') cycleKart(-1);
     if (e.code === 'ArrowRight' || e.code === 'KeyD') cycleKart(1);
-    if (e.code === 'Escape' || e.code === 'Backspace') showMenu(net.room ? 'online' : 'track');
+    if (e.code === 'Escape' || e.code === 'Backspace') showMenu(menuParent('kart'));
   }
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
@@ -2946,19 +3011,33 @@ function refreshBests() {
     el.textContent = b ? 'Best lap ' + fmt(b) : 'No best lap yet'; el.classList.toggle('has', !!b);
   });
 }
+// Menu screens: home (offline or online) -> mode -> track -> kart -> race. Leaderboard and settings open from the top bar.
+const SCREENS = { home: 'scrHome', mode: 'scrMode', track: 'scrTrack', kart: 'scrKart', online: 'scrOnline', board: 'scrBoard', settings: 'scrSettings' };
+let menuNow = 'home', menuMain = 'home';
+function menuParent(screen) {
+  if (screen === 'board' || screen === 'settings') return menuMain;
+  if (screen === 'kart') return net.room ? 'online' : settings.mode === 'cup' ? 'mode' : 'track';
+  return { mode: 'home', track: 'mode', online: 'home' }[screen] || null;
+}
 function showMenu(screen) {
   $('menu').hidden = false; $('results').hidden = true;
   document.body.classList.add('inMenu'); document.body.classList.remove('racing');
+  for (const [k, id] of Object.entries(SCREENS)) $(id).hidden = k !== screen;
+  menuNow = screen; if (screen !== 'board' && screen !== 'settings') menuMain = screen;
+  $('menuBack').hidden = !menuParent(screen);
+  $('toBoard').hidden = screen === 'board'; $('toSettings').hidden = screen === 'settings';
+  if (screen === 'home') { renderDaily(); renderAcct(); }
+  if (screen === 'mode') document.querySelectorAll('.modeCard').forEach(b => { const on = b.dataset.mode === settings.mode; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+  if (screen === 'kart') $('kartStepTrack').hidden = settings.mode === 'cup' || !!net.room;
   $('scrTrack').hidden = screen !== 'track'; $('scrKart').hidden = screen !== 'kart'; $('scrOnline').hidden = screen !== 'online'; $('scrBoard').hidden = screen !== 'board'; $('scrSettings').hidden = screen !== 'settings';
   if (screen === 'settings') { if ($('setForm').parentElement !== $('scrSettings')) $('scrSettings').insertBefore($('setForm'), $('scrSettings').querySelector('.scrFoot')); syncSettings(); }
-  if (screen === 'track') renderDaily();
   $('pauseMenu').hidden = true; state.paused = false;
   if (screen === 'board') { boardTrack = currentTrack || 'snow'; renderBoard(); }
   if (screen === 'online') renderLobby();
-  if (screen === 'kart') { startBtn.dataset.online = net.room ? '1' : ''; $('toTrack').textContent = net.room ? '← Lobby' : '← Track'; }
+  if (screen === 'kart') { startBtn.dataset.online = net.room ? '1' : ''; $('toTrack').textContent = net.room ? '← Lobby' : '← Back'; }
   if (screen === 'track') { refreshBests(); refreshMedals(); }
   syncOptions();
-  const focusEl = screen === 'kart' ? $('start') : screen === 'online' ? (net.room ? $('onStart') : $('onCreate')) : $('toKart');
+  const focusEl = screen === 'kart' ? $('start') : screen === 'online' ? (net.room ? $('onStart') : $('onQuick')) : screen === 'home' ? $('goOffline') : screen === 'track' ? $('toKart') : null;
   if (focusEl && !focusEl.hidden) focusEl.focus({ preventScroll: true });
 }
 const KART_IDS = Object.keys(KARTS);
@@ -2997,6 +3076,16 @@ function syncKartInfo() {
   $('kartMode').textContent = settings.mode === 'trial' ? 'Time trial' : `Race · ${settings.diff[0].toUpperCase() + settings.diff.slice(1)} rivals`;
 }
 $('toKart').addEventListener('click', () => showMenu('kart'));
+$('goOffline').addEventListener('click', () => { if (settings.mode !== 'race' && settings.mode !== 'trial' && settings.mode !== 'cup') settings.mode = 'race'; showMenu('mode'); });
+$('goOnline').addEventListener('click', () => showMenu('online'));
+document.querySelectorAll('.modeCard').forEach(b => b.addEventListener('click', () => {
+  settings.mode = b.dataset.mode; saveSettings(); applyMode(); syncOptions();
+  showMenu(settings.mode === 'cup' ? 'kart' : 'track');   // the Snow Cup runs all three tracks
+}));
+$('menuBack').addEventListener('click', () => {
+  if (menuNow === 'online' && net.room) netLeave();
+  const p = menuParent(menuNow); if (p) showMenu(p);
+});
 $('furRow').addEventListener('click', e => {
   const b = e.target.closest('[data-fur]'); if (!b) return;
   const fid = b.dataset.fur;
@@ -3005,7 +3094,7 @@ $('furRow').addEventListener('click', e => {
 });
 if (!unlocked('kart', settings.kart)) settings.kart = 'green';
 if (!unlocked('fur', settings.fur || 'classic') || !FURS[settings.fur]) settings.fur = 'classic';
-$('toTrack').addEventListener('click', () => showMenu(net.room ? 'online' : 'track'));
+$('toTrack').addEventListener('click', () => showMenu(menuParent('kart')));
 $('kartPrev').addEventListener('click', () => cycleKart(-1));
 $('kartNext').addEventListener('click', () => cycleKart(1));
 
@@ -3193,10 +3282,11 @@ async function shareResult() {
 $('shareBtn').addEventListener('click', shareResult);
 function showResults() { renderResults(); $('results').hidden = false; document.body.classList.remove('racing'); for (const k in touch) touch[k] = false; $('again').focus(); }
 $('menuBtn').addEventListener('click', () => {
+  const toHome = settings.mode === 'cup' || !!net.room || !!state.daily;
   clearDaily();
   if (net.room) netLeave();
   cup = null;
-  showMenu('track');
+  showMenu(toHome ? 'home' : 'track');
   state.mode = 'menu'; car.ai = null; gridUp(); camInit = false;
 });
 
@@ -3631,8 +3721,7 @@ async function netEnter(kind) {
   try { await netConnect(); } catch (e) { return netNote(e.message, true); }
   netSend({ t: kind, code, name, kart: unlocked('kart', settings.kart) ? settings.kart : 'green', fur: settings.fur, addr: zk.session ? zk.session.address : '', track: currentTrack });
 }
-$('toOnline').addEventListener('click', () => showMenu('online'));
-$('onBack').addEventListener('click', () => { if (net.room) netLeave(); showMenu('track'); });
+$('onBack').addEventListener('click', () => { if (net.room) netLeave(); showMenu('home'); });
 $('onCreate').addEventListener('click', () => netEnter('create'));
 $('onQuick').addEventListener('click', () => netEnter('quick'));
 $('onQuick').disabled = false;
@@ -3681,7 +3770,7 @@ $('pSettings').addEventListener('click', () => { $('pauseSettings').appendChild(
 $('pQuit').addEventListener('click', () => {
   togglePause(false);
   if (net.racing) { netEndRace(); return showMenu('online'); }
-  cup = null; state.mode = 'menu'; clearDaily(); showMenu('track'); gridUp(); camInit = false;
+  cup = null; state.mode = 'menu'; clearDaily(); showMenu('home'); gridUp(); camInit = false;
 });
 document.addEventListener('visibilitychange', () => {   // switching apps or taking a call pauses the race
   if (document.hidden && (state.mode === 'race' || state.mode === 'count') && !net.racing && $('pauseMenu').hidden && $('results').hidden) togglePause(true);
@@ -3758,7 +3847,7 @@ $('setMusic').addEventListener('input', e => { settings.music = e.target.value /
 $('setSfx').addEventListener('input', e => { settings.sfx = e.target.value / 100; saveSettings(); applyVolumes(); });
 $('setTutorial').addEventListener('click', () => { try { localStorage.removeItem('lofi-rally-tutorial'); } catch (e) {} $('setTutorial').textContent = 'It plays in your next race ✓'; });
 $('toSettings').addEventListener('click', () => showMenu('settings'));
-$('setBack').addEventListener('click', () => showMenu('track'));
+$('setBack').addEventListener('click', () => showMenu(menuMain));
 applyGfx(); applyLayout(); syncSettings();
 
 // ---------- online emotes ----------
@@ -4048,7 +4137,7 @@ async function raceGhost(i) {   // download the lap's replay from Walrus and rac
   } catch (err) { $('gboard').querySelectorAll('button')[i].textContent = 'Failed'; }
 }
 $('toBoard').addEventListener('click', () => showMenu('board'));
-$('boardBack').addEventListener('click', () => showMenu('track'));
+$('boardBack').addEventListener('click', () => showMenu(menuMain));
 document.querySelectorAll('[data-board]').forEach(b => b.addEventListener('click', () => { boardTrack = b.dataset.board; renderBoard(); }));
 $('gboard').addEventListener('click', e => { const b = e.target.closest('[data-ghost]'); if (b) raceGhost(+b.dataset.ghost); });
 $('acctBtn').addEventListener('click', () => {
@@ -4067,7 +4156,7 @@ $('acctBtn').addEventListener('click', () => {
   }
 })();
 
-showMenu('track');
+showMenu('home');
 selectTrack('snow').then(() => { startBtn.disabled = false; applyMode(); syncOptions(); refreshBests(); bootCheck(); });
 requestAnimationFrame(frame);
 })();
