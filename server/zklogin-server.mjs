@@ -19,6 +19,7 @@
 // Run: node server/zklogin-server.mjs   (no npm install needed; Node 18+)
 import http from 'node:http';
 import crypto from 'node:crypto';
+import zlib from 'node:zlib';
 import { chainConfig, handleLap, handleCup, handleSponsor } from './chain.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -89,6 +90,35 @@ function limited(ip) {
   return list.length > 20;
 }
 
+// Static files: compressed once (Brotli, else gzip) and kept in memory, with ETags and caching. The 3D models are
+// base64 text (the artifact host can't serve binary), which compresses back down to roughly binary size.
+const staticCache = new Map();
+function serveStatic(req, res, file) {
+  fs.stat(file, (err, st) => {
+    if (err || !st.isFile()) return send(res, 404, 'not found', 'text/plain');
+    let c = staticCache.get(file);
+    if (!c || c.mtime !== st.mtimeMs) {
+      const raw = fs.readFileSync(file), type = TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream';
+      const squeeze = /^(text|application\/json|image\/svg)/.test(type) && raw.length > 1024;
+      c = { mtime: st.mtimeMs, raw, type, etag: '"' + st.size.toString(36) + '-' + Math.round(st.mtimeMs).toString(36) + '"',
+        br: squeeze ? zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: raw.length } }) : null,
+        gz: squeeze ? zlib.gzipSync(raw, { level: 9 }) : null };
+      staticCache.set(file, c);
+    }
+    const cache = /\.html$/.test(file) ? 'no-cache' : /(-model\.txt|\.json|\.png)$/.test(file) ? 'public, max-age=86400, stale-while-revalidate=604800' : 'public, max-age=3600';
+    const headers = { 'Content-Type': c.type, 'Cache-Control': cache, ETag: c.etag, Vary: 'Accept-Encoding', 'X-Raw-Length': String(c.raw.length),
+      'Access-Control-Expose-Headers': 'X-Raw-Length' };
+    if (req.headers['if-none-match'] === c.etag) { res.writeHead(304, headers); return res.end(); }
+    const ae = String(req.headers['accept-encoding'] || '');
+    let body = c.raw;
+    if (c.br && /\bbr\b/.test(ae)) { body = c.br; headers['Content-Encoding'] = 'br'; }
+    else if (c.gz && /\bgzip\b/.test(ae)) { body = c.gz; headers['Content-Encoding'] = 'gzip'; }
+    headers['Content-Length'] = body.length;
+    res.writeHead(200, headers);
+    res.end(req.method === 'HEAD' ? undefined : body);
+  });
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   try {
@@ -126,10 +156,7 @@ const server = http.createServer(async (req, res) => {
     if (rel === '/' || rel === '/index.html') rel = '/lofi-snow-rally.html';
     const file = path.join(ROOT, rel);
     if (!file.startsWith(ROOT + path.sep) || /[\\/]\.(env|git|claude)/.test(rel) || rel.includes('/server/')) return send(res, 404, 'not found', 'text/plain');
-    fs.readFile(file, (err, buf) => {
-      if (err) return send(res, 404, 'not found', 'text/plain');
-      send(res, 200, buf, TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream');
-    });
+    return serveStatic(req, res, file);
   } catch (e) {
     const code = e.code === -32012 ? 429 : 502;
     send(res, code, { error: e.message, code: e.code });
@@ -194,7 +221,7 @@ function newCode() {
   return null;
 }
 function roomView(room) {
-  return { code: room.code, host: room.host, track: room.track, diff: room.diff, state: room.state,
+  return { code: room.code, host: room.host, track: room.track, diff: room.diff, state: room.state, public: !!room.public,
     players: [...room.players.values()].map(p => ({ id: p.id, name: p.name, kart: p.kart, fur: p.fur, addr: p.addr, ready: p.ready, color: p.color })) };
 }
 function broadcast(room, msg, except) { for (const p of room.players.values()) if (p !== except) p.conn.send(msg); }
@@ -219,13 +246,18 @@ function handle(conn, player, msg) {
   const room = player.room;
   switch (msg.t) {
     case 'time': return conn.send({ t: 'time', c: msg.c, s: Date.now() });   // clock sync
+    case 'quick':   // join any public room with space, else open a new public one
     case 'create': case 'join': {
+      if (msg.t === 'quick') {
+        const open = [...rooms.values()].find(x => x.public && x.state === 'lobby' && x.players.size < 4);
+        msg = open ? Object.assign({}, msg, { t: 'join', code: open.code }) : Object.assign({}, msg, { t: 'create', public: true });
+      }
       if (room) leave(player);
       Object.assign(player, playerFrom(conn, msg), { id: player.id });
       let r;
       if (msg.t === 'create') {
         const code = newCode(); if (!code) return conn.send({ t: 'error', msg: 'Could not make a room, try again' });
-        r = { code, host: player.id, track: TRACK_IDS.has(msg.track) ? msg.track : 'snow', diff: 'normal', state: 'lobby', players: new Map() };
+        r = { code, host: player.id, track: TRACK_IDS.has(msg.track) ? msg.track : 'snow', diff: 'normal', state: 'lobby', players: new Map(), public: !!msg.public };
         rooms.set(code, r);
       } else {
         r = rooms.get(clean(msg.code, 4).toUpperCase());

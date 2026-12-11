@@ -84,13 +84,20 @@ function attest(fields) {
 export async function handleLap(body) {
   if (!chainConfig()) return [503, { error: 'On-chain leaderboard is not set up on this server' }];
   if (!isAddr(body.address)) return [400, { error: 'bad address' }];
+  // daily challenge boards are keyed d<YYYYMMDD>:<track>, accepted only today and yesterday (UTC)
+  const daily = /^d(\d{8}):(snow|bridge|circuit)$/.exec(String(body.track || ''));
+  if (daily) {
+    const ymd = t => new Date(t).toISOString().slice(0, 10).replace(/-/g, '');
+    if (![ymd(Date.now()), ymd(Date.now() - 86400000)].includes(daily[1])) return [400, { error: 'that daily challenge is over' }];
+  }
+  const base = daily ? daily[2] : body.track;
   const lapMs = Math.round(Number(body.lapMs));
-  const bad = checkGhost(body.track, lapMs, body.ghost);
+  const bad = checkGhost(base, lapMs, body.ghost);
   if (bad) return [400, { error: 'Lap not accepted: ' + bad }];
   const ghost = await walrusStore({ v: 1, game: 'lofi-snow-rally', track: body.track, time: lapMs / 1000, s: body.ghost });
-  const t = TRACK[body.track];
+  const t = TRACK[base];
   return [200, attest({ kind: 0, player: body.address, track: body.track, lapMs, kart: KARTS.has(body.kart) ? body.kart : 'green',
-    name: clean(body.name, 18) || 'Racer', ghost, medal: lapMs <= t.gold ? 1 : 0 })];
+    name: clean(body.name, 18) || 'Racer', ghost, medal: !daily && lapMs <= t.gold ? 1 : 0 })];
 }
 
 /** POST /api/cup { address, name } (the trophy contract gives one per wallet) */
