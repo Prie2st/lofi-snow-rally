@@ -9,7 +9,13 @@
 import crypto from 'node:crypto';
 import { attestationBytes, signerFromSeed } from './attest.mjs';
 
-const env = k => process.env[k] || '';
+// the published package and its shared Rally object are public: these are the testnet defaults
+const DEFAULTS = {
+  RALLY_PACKAGE_ID: '0xbe5bad508d0dc2a6130bc84cd1c25f8c6bd2e3e63c29fe4cd0345ab49454850f',
+  RALLY_OBJECT_ID: '0x6c8ed3d55fc1e6bbee8d89224ae4fb6b6255e07aeda5909b147ac3ee5d6c1792',
+  RALLY_OBJECT_VERSION: '1',
+};
+const env = k => process.env[k] || DEFAULTS[k] || '';
 const PUBLISHER = () => env('WALRUS_PUBLISHER') || 'https://publisher.walrus-testnet.walrus.space';
 const AGGREGATOR = () => env('WALRUS_AGGREGATOR') || 'https://aggregator.walrus-testnet.walrus.space';
 const GAS_URL = 'https://api.us1.shinami.com/sui/gas/v1';
