@@ -14,3 +14,6 @@ lofi-model.txt
 trees-model.txt
 node_modules/
 .claude/
+
+# Move build output
+move/build/

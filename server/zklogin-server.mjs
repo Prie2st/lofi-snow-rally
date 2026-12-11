@@ -19,6 +19,7 @@
 // Run: node server/zklogin-server.mjs   (no npm install needed; Node 18+)
 import http from 'node:http';
 import crypto from 'node:crypto';
+import { chainConfig, handleLap, handleCup, handleSponsor } from './chain.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -92,7 +93,15 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   try {
     if (url.pathname === '/api/config' && req.method === 'GET') {
-      return send(res, 200, { googleClientId: GOOGLE_CLIENT_ID, network: NETWORK, ready: !!(KEY && GOOGLE_CLIENT_ID) });
+      return send(res, 200, { googleClientId: GOOGLE_CLIENT_ID, network: NETWORK, ready: !!(KEY && GOOGLE_CLIENT_ID), chain: chainConfig() });
+    }
+    // on-chain leaderboard: checked laps (ghost stored on Walrus) and cup wins get a signed result; Shinami pays the gas
+    if (['/api/lap', '/api/cup', '/api/sponsor'].includes(url.pathname)) {
+      if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });
+      if (limited(req.socket.remoteAddress || '')) return send(res, 429, { error: 'Too many requests, wait a minute' });
+      const body = await readBody(req, url.pathname === '/api/lap' ? 512 * 1024 : 32 * 1024);
+      const [code, out] = url.pathname === '/api/lap' ? await handleLap(body) : url.pathname === '/api/cup' ? await handleCup(body) : await handleSponsor(body);
+      return send(res, code, out);
     }
     if (url.pathname === '/api/zklogin/wallet' || url.pathname === '/api/zklogin/proof') {
       if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });

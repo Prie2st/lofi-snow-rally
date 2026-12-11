@@ -19,6 +19,20 @@ Drift through snowy forests, grab ice-crystal power-ups, race friends online, an
 - **Sui zkLogin** (testnet): sign in with Google and get a Sui address with no seed phrase, via Shinami.
 - Synthesised lofi soundtrack and sound effects (Web Audio, no audio files).
 
+## On Sui and Walrus
+
+- **Move package `lofi_rally`** (Sui testnet): `0xbe5bad508d0dc2a6130bc84cd1c25f8c6bd2e3e63c29fe4cd0345ab49454850f`
+  - A global top-10 leaderboard per track in a shared `Rally` object (`0x6c8ed3d55fc1e6bbee8d89224ae4fb6b6255e07aeda5909b147ac3ee5d6c1792`).
+  - **Cheat-resistant results**: the game server checks each lap's ghost replay (sample count matches the time, no teleporting,
+    one full lap of distance, ends where it started), then signs an attestation. The contract only accepts results with a
+    valid ed25519 signature from that key, for the transaction's sender, once (nonce), before it expires.
+  - **Soulbound trophy NFTs** (Display V2): Gold medal, Track record and Snow Cup champion, minted straight to the player.
+  - Source and unit tests in `move/` (`sui move test`).
+- **Walrus**: every leaderboard lap's ghost replay is stored on Walrus; the leaderboard's 👻 Race button downloads it from a
+  Walrus aggregator so you can race anyone on the board.
+- **zkLogin + gasless**: players sign in with Google (zkLogin via Shinami) and Shinami Gas Station sponsors every
+  transaction, so nobody needs SUI or a wallet extension.
+
 ## Run it locally
 
 Needs Node 20 or newer. No packages to install.

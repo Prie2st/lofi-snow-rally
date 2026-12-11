@@ -308,6 +308,23 @@ body.touch .meter{width:110px;}
   .scrFoot{position:sticky;bottom:-12px;margin:0 -16px -12px;padding:8px 16px calc(8px + var(--safe-b));background:linear-gradient(180deg,rgba(19,43,66,0),rgba(19,43,66,.96) 35%);z-index:2;}
   .standings li{padding:5px 10px;}
 }
+/* global leaderboard (on Sui) */
+.boardTabs{display:flex;gap:6px;flex-wrap:wrap;}
+.boardTabs button{flex:1;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:rgba(255,255,255,.06);color:var(--snow);font-weight:700;font-size:13px;}
+.boardTabs button.on{border-color:var(--gold);background:rgba(255,197,61,.14);}
+.gboard{list-style:none;margin:0;padding:0;display:grid;gap:5px;max-height:46vh;overflow-y:auto;}
+.gboard li{display:grid;grid-template-columns:2.2em 1fr auto auto;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.06);font-size:14px;font-variant-numeric:tabular-nums;}
+.gboard li.me{outline:2px solid var(--gold);background:rgba(255,197,61,.12);}
+.gboard .rk{font-family:var(--font-display);}
+.gboard small{color:var(--muted);}
+.gboard button{padding:5px 10px;border-radius:8px;border:1px solid rgba(124,196,232,.6);background:rgba(124,196,232,.14);color:var(--snow);font-size:12px;font-weight:700;}
+.gboard .empty{grid-template-columns:1fr;color:var(--muted);}
+.trophyShelf{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted);}
+.trophyShelf figure{margin:0;display:grid;justify-items:center;gap:3px;font-size:11px;color:#d6e6f2;}
+.trophyShelf img{width:64px;height:64px;border-radius:12px;box-shadow:0 0 0 2px rgba(255,197,61,.5);}
+.chainNote{margin:0;font-size:12px;color:var(--muted);line-height:1.5;}
+.chainNote a{color:var(--ice);}
+#chainToast{bottom:calc(150px + var(--safe-b));top:auto;}
 /* race extras */
 #chat{top:calc(96px + var(--safe-t));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:20px;background:var(--panel);backdrop-filter:blur(6px);font-size:14px;font-weight:600;opacity:0;transition:opacity .25s;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis;}
 #chat.on{opacity:1;}
@@ -388,6 +405,7 @@ body.touch .meter{width:110px;}
 </div>
 <div class="hud" id="msg"></div>
 <div class="hud" id="chat" aria-live="polite"></div>
+<div class="hud" id="chainToast" aria-live="polite" style="position:fixed;left:50%;transform:translateX(-50%);padding:7px 14px;border-radius:20px;background:var(--panel);font-size:13px;font-weight:600;opacity:0;transition:opacity .25s;white-space:nowrap"></div>
 <div id="whiteout" aria-hidden="true"></div>
 
 <div id="touch" aria-hidden="true">
@@ -462,13 +480,30 @@ body.touch .meter{width:110px;}
           <kbd>M</kbd><span>Sound on or off</span>
         </div>
       </details>
-      <span class="onBtns"><button id="toOnline" class="ghost" type="button">🌐 Online race</button><button id="toKart" class="go" type="button">Choose kart →</button></span>
+      <span class="onBtns"><button id="toBoard" class="ghost" type="button">🏆 Leaderboard</button><button id="toOnline" class="ghost" type="button">🌐 Online race</button><button id="toKart" class="go" type="button">Choose kart →</button></span>
     </div>
     <details class="creditBox"><summary>Credits</summary><p>Karts: <a href="https://sketchfab.com/3d-models/golf-kart-dae-igp-moustachekart-4c961dfb4e9748539a18d2838d35d1a5" target="_blank" rel="noopener">“Golf Kart | DAE IGP | MoustacheKart”</a> by Félicien Lebegge, <a href="https://sketchfab.com/3d-models/race-kart-pink-style-64054549b90340c28acb0f860410b373" target="_blank" rel="noopener">“Race Kart Pink Style”</a> by Zackery S, <a href="https://sketchfab.com/3d-models/modular-go-kart-35ed6acb8016410d9b2a32d41ef2ca54" target="_blank" rel="noopener">“Modular Go-kart”</a> by Jungle Jim, <a href="https://sketchfab.com/3d-models/cartoonish-go-kart-cb5b6546a26d48cd8c80320c11d24737" target="_blank" rel="noopener">“Cartoonish Go-Kart”</a> by CaptCaviness and <a href="https://sketchfab.com/3d-models/go-kart-d604075bcac04c83ad5eeee208e587e0" target="_blank" rel="noopener">“Go-Kart”</a> by oliogam, all <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, modified (re-shaded, resized, simplified, roof removed).
     <span id="credScooter">Scooter: <a href="https://sketchfab.com/3d-models/vespa-kart-4e56a4acd32d4d27bd61611c5d475892" target="_blank" rel="noopener">“Vespa-Kart”</a> by Lux87, Sketchfab Standard licence, modified (re-shaded, resized, simplified).</span>
     Bridge Circuit: <a href="https://sketchfab.com/3d-models/lowpoly-racetrack-a2bd81e85612454c8f978f38f1aae0f2" target="_blank" rel="noopener">“Lowpoly Racetrack”</a> by FSkala, CC BY 4.0, modified (spare pieces removed).
     Trees: <a href="https://sketchfab.com/3d-models/realistic-fir-trees-pack-lods-gameready-f58e8b6d733e4b0586e5b7db847b89e7" target="_blank" rel="noopener">“Realistic fir trees pack (LODS, gameready)”</a> by LOLIPOP, CC BY 4.0, modified (fewer detail levels, smaller textures).
     Circuit C: <a href="https://sketchfab.com/3d-models/race-track-c-001-33km-ae5378bd1cde4f13830eec4bf71eb3bd" target="_blank" rel="noopener">“Race Track - C .001 - 3.3km”</a> by Kristo.V, <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a> (non-commercial use only), modified (snow terrain added, re-coloured).</p></details>
+  </section>
+
+  <!-- global leaderboard, kept on Sui; ghost replays stored on Walrus -->
+  <section class="screen" id="scrBoard" hidden aria-labelledby="boardTitle">
+    <header class="scrHead">
+      <h2 id="boardTitle">🏆 Global leaderboard</h2>
+      <ol class="steps"><li class="on">On Sui testnet</li></ol>
+    </header>
+    <div class="boardTabs" role="tablist" aria-label="Track">
+      <button type="button" data-board="snow" role="tab">Snow Trail</button>
+      <button type="button" data-board="bridge" role="tab">Bridge Circuit</button>
+      <button type="button" data-board="circuit" role="tab">Circuit C</button>
+    </div>
+    <ol class="gboard" id="gboard"></ol>
+    <div class="trophyShelf" id="trophyShelf"></div>
+    <p class="chainNote" id="chainNote">Best laps from Time Trial are checked by the game server, signed, and stored by the <code>lofi_rally</code> Move package on Sui. Every lap's ghost replay lives on Walrus, so you can race anyone on the board. Players pay no gas.</p>
+    <div class="scrFoot"><button id="boardBack" class="ghost" type="button">← Menu</button></div>
   </section>
 
   <!-- online: create or join a room, then the lobby -->
@@ -2603,6 +2638,7 @@ function physics(c, dt, inp) {
           ghost.data = { time: lapTime, s: ghost.rec };
           try { localStorage.setItem(ghostKey(), JSON.stringify(ghost.data)); } catch (e) {}
         }
+        if (settings.mode === 'trial' && isBest && ghost.rec.length > 10) chainLap(currentTrack, lapTime, ghost.rec.slice());
         ghost.rec = []; ghost.recT = 0;
         if (c.lap === LAPS) {   // final lap: big banner, a jingle, and the music picks up a little
           flash('FINAL LAP<small>' + fmt(lapTime) + (isBest ? ' · NEW BEST LAP' : '') + '</small>', 2.2);
@@ -2771,7 +2807,8 @@ function refreshBests() {
 function showMenu(screen) {
   $('menu').hidden = false; $('results').hidden = true;
   document.body.classList.add('inMenu'); document.body.classList.remove('racing');
-  $('scrTrack').hidden = screen !== 'track'; $('scrKart').hidden = screen !== 'kart'; $('scrOnline').hidden = screen !== 'online';
+  $('scrTrack').hidden = screen !== 'track'; $('scrKart').hidden = screen !== 'kart'; $('scrOnline').hidden = screen !== 'online'; $('scrBoard').hidden = screen !== 'board';
+  if (screen === 'board') { boardTrack = currentTrack || 'snow'; renderBoard(); }
   if (screen === 'online') renderLobby();
   if (screen === 'kart') { startBtn.dataset.online = net.room ? '1' : ''; $('toTrack').textContent = net.room ? '← Lobby' : '← Track'; }
   if (screen === 'track') { refreshBests(); refreshMedals(); }
@@ -2937,7 +2974,7 @@ function renderResults() {
     const myPlace = table.findIndex(([n]) => n === car.name) + 1;
     if (done && !cup.recorded) {
       cup.recorded = true;
-      if (myPlace === 1) progress.cups++;
+      if (myPlace === 1) { progress.cups++; chainCup(); }
       if (myPlace <= 3) progress.cupPodiums++;
       saveProgress();
       for (const k of newUnlocks()) { const [kind, id] = k.split(':'); extra.push(`<div class="unlock">🔓 New ${kind === 'kart' ? 'kart' : 'fur colour'} unlocked: <b>${kind === 'kart' ? KARTS[id].name : FURS[id].name}</b></div>`); play('unlock'); }
@@ -3512,6 +3549,115 @@ async function zkSign(txBytes) {
   return getZkLoginSignature({ inputs: { ...s.proof, addressSeed }, maxEpoch: s.maxEpoch, userSignature });
 }
 window.lofiZk = { sign: zkSign, get address() { return zk.session && zk.session.address; } };
+
+// ---------- on-chain leaderboard and trophies (Sui testnet) + ghost replays (Walrus) ----------
+// A Time Trial personal best goes to the server, which checks the replay, stores it on Walrus and signs the result.
+// The game builds the Move call, Shinami pays the gas, the player's zkLogin key signs, and Sui GraphQL executes it.
+const chain = () => (zk.cfg && zk.cfg.chain) || null;
+const b64 = bytes => btoa(String.fromCharCode(...bytes));
+const unb64 = str => Uint8Array.from(atob(str), ch => ch.charCodeAt(0));
+const hexBytes = h => Uint8Array.from(h.match(/../g).map(x => parseInt(x, 16)));
+async function gql(query, variables) {
+  const r = await fetch(SUI_GRAPHQL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query, variables }) });
+  const d = await r.json();
+  if (d.errors && d.errors.length) throw new Error(d.errors[0].message);
+  return d.data;
+}
+const apiPost = (u, body) => fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  .then(async r => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'HTTP ' + r.status); return d; });
+const toast = { t: 0, el: null };
+function chainToast(msg, secs) {
+  toast.el = toast.el || $('chainToast');
+  toast.el.innerHTML = msg; toast.el.style.opacity = '1'; clearTimeout(toast.t);
+  if (secs) toast.t = setTimeout(() => { toast.el.style.opacity = '0'; }, secs * 1000);
+}
+// build -> sponsor -> sign -> execute; returns the transaction digest
+async function chainCall(fn, args) {
+  const cfg = chain(); if (!cfg || !zk.session) throw new Error('not signed in');
+  const { Transaction } = await import(SUI_SDK + '/transactions');
+  const tx = new Transaction();
+  const rally = tx.sharedObjectRef({ objectId: cfg.rallyId, initialSharedVersion: cfg.rallyVersion, mutable: true });
+  const clock = tx.sharedObjectRef({ objectId: '0x6', initialSharedVersion: 1, mutable: false });
+  tx.moveCall({ target: `${cfg.packageId}::rally::${fn}`, arguments: [rally, ...args(tx), clock] });
+  const kind = await tx.build({ onlyTransactionKind: true });
+  const sp = await apiPost('/api/sponsor', { txKind: b64(kind), sender: zk.session.address });
+  const userSig = await zkSign(unb64(sp.txBytes));
+  const d = await gql('mutation($t: String!, $s: [String!]!) { executeTransaction(transactionDataBcs: $t, signatures: $s) { effects { status digest } } }',
+    { t: sp.txBytes, s: [userSig, sp.signature] });
+  const eff = d.executeTransaction && d.executeTransaction.effects;
+  if (!eff || String(eff.status).toUpperCase() !== 'SUCCESS') throw new Error('transaction failed (' + (eff && eff.status) + ')');
+  return eff.digest;
+}
+async function chainLap(track, lapTime, rec) {
+  if (!chain() || !zk.session) return;
+  chainToast('⛓️ Saving your lap to Sui…');
+  try {
+    const a = await apiPost('/api/lap', { address: zk.session.address, track, lapMs: Math.round(lapTime * 1000), kart: settings.kart, name: myName(), ghost: rec });
+    await chainCall('submit_lap', tx => [tx.pure.string(a.track), tx.pure.u64(a.lapMs), tx.pure.string(a.kart), tx.pure.string(a.name), tx.pure.string(a.ghost),
+      tx.pure.u8(a.medal), tx.pure.vector('u8', [...hexBytes(a.nonce)]), tx.pure.u64(a.expiresMs), tx.pure.vector('u8', [...hexBytes(a.sig)])]);
+    const rank = (await readBoards())[track].findIndex(e => e.player === zk.session.address) + 1;
+    chainToast(rank ? `✅ On the global leaderboard: <b>#${rank}</b>${a.medal ? ' · 🥇 trophy' : ''}${rank === 1 ? ' · 🏆 record trophy' : ''}` : '✅ Lap saved on Sui', 5);
+  } catch (e) { chainToast('⚠️ Lap not saved on chain: ' + String(e.message || e).slice(0, 80), 6); }
+}
+async function chainCup() {
+  if (!chain() || !zk.session) return;
+  try {
+    const a = await apiPost('/api/cup', { address: zk.session.address, name: myName() });
+    await chainCall('claim_cup', tx => [tx.pure.string(a.name), tx.pure.vector('u8', [...hexBytes(a.nonce)]), tx.pure.u64(a.expiresMs), tx.pure.vector('u8', [...hexBytes(a.sig)])]);
+    chainToast('🏆 Snow Cup trophy minted to your Sui wallet', 5);
+  } catch (e) { chainToast('⚠️ Cup trophy not minted: ' + String(e.message || e).slice(0, 80), 6); }
+}
+async function readBoards() {
+  const cfg = chain(); const out = { snow: [], bridge: [], circuit: [] };
+  if (!cfg) return out;
+  const d = await gql('query($id: SuiAddress!) { object(address: $id) { asMoveObject { contents { json } } } }', { id: cfg.rallyId });
+  const j = d.object && d.object.asMoveObject && d.object.asMoveObject.contents.json;
+  for (const b of (j && j.boards) || []) out[b.track] = b.entries.map(e => ({ player: e.player, name: e.name, kart: e.kart, lapMs: Number(e.lap_ms), ghost: e.ghost }));
+  return out;
+}
+async function readTrophies() {
+  const cfg = chain(); if (!cfg || !zk.session) return [];
+  const d = await gql('query($a: SuiAddress!, $t: String!) { address(address: $a) { objects(filter: { type: $t }) { nodes { contents { json } } } } }',
+    { a: zk.session.address, t: `${cfg.packageId}::rally::Trophy` });
+  return ((d.address && d.address.objects && d.address.objects.nodes) || []).map(n => n.contents.json);
+}
+// ----- the leaderboard screen -----
+let boardTrack = 'snow', boardCache = null;
+async function renderBoard() {
+  document.querySelectorAll('[data-board]').forEach(b => { const on = b.dataset.board === boardTrack; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  const list = $('gboard'), cfg = chain();
+  if (!cfg) { list.innerHTML = '<li class="empty">The global leaderboard needs the game server with the Sui package set up.</li>'; return; }
+  if (!boardCache) list.innerHTML = '<li class="empty">Loading from Sui…</li>';
+  try { boardCache = await readBoards(); } catch (e) { list.innerHTML = `<li class="empty">Could not read the leaderboard: ${String(e.message).slice(0, 80)}</li>`; return; }
+  const rows = boardCache[boardTrack] || [], me = zk.session && zk.session.address, gold = TRACKS[boardTrack].medals[0] * 1000;
+  list.innerHTML = rows.length ? rows.map((e, i) => `<li class="${e.player === me ? 'me' : ''}"><span class="rk">${i + 1}</span>` +
+    `<span>${e.name.replace(/[<&]/g, '')}${e.player === me ? ' <small>(you)</small>' : ''} <small>${(KARTS[e.kart] || KARTS.green).name} · ${e.player.slice(0, 6)}…</small></span>` +
+    `<span>${e.lapMs <= gold ? '🥇 ' : ''}${fmt(e.lapMs / 1000)}</span><button type="button" data-ghost="${i}">👻 Race</button></li>`).join('')
+    : '<li class="empty">No laps yet. Set one in Time Trial while signed in with Google, and it lands here.</li>';
+  const shelf = $('trophyShelf');
+  if (!zk.session) { shelf.innerHTML = 'Sign in with Google to put your laps on the board and earn trophies.'; return; }
+  try {
+    const ts = await readTrophies();
+    shelf.innerHTML = ts.length ? '<span>Your trophies:</span>' + ts.map(t => `<figure><img src="${t.image_url}" alt="${t.name}" loading="lazy"><figcaption>${t.name}${t.track !== 'cup' ? ' · ' + (TRACKS[t.track] ? TRACKS[t.track].name : t.track) : ''}</figcaption></figure>`).join('')
+      : 'No trophies yet: a gold-medal lap, a track record or a Snow Cup win mints one to your wallet.';
+  } catch (e) { shelf.textContent = ''; }
+}
+async function raceGhost(i) {   // download the lap's replay from Walrus and race it in Time Trial
+  const e = boardCache && boardCache[boardTrack] && boardCache[boardTrack][i], cfg = chain(); if (!e || !cfg) return;
+  $('gboard').querySelectorAll('button')[i].textContent = 'Loading…';
+  try {
+    const g = await fetch(`${cfg.aggregator}/v1/blobs/${e.ghost}`).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+    settings.mode = 'trial'; saveSettings();
+    if (currentTrack !== boardTrack) await selectTrack(boardTrack);
+    ghost.data = { time: g.time, s: g.s };
+    startRun();
+    flash(`GHOST: ${e.name.toUpperCase()}<small>${fmt(e.lapMs / 1000)} · loaded from Walrus</small>`, 2.2);
+  } catch (err) { $('gboard').querySelectorAll('button')[i].textContent = 'Failed'; }
+}
+$('toBoard').addEventListener('click', () => showMenu('board'));
+$('boardBack').addEventListener('click', () => showMenu('track'));
+document.querySelectorAll('[data-board]').forEach(b => b.addEventListener('click', () => { boardTrack = b.dataset.board; renderBoard(); }));
+$('gboard').addEventListener('click', e => { const b = e.target.closest('[data-ghost]'); if (b) raceGhost(+b.dataset.ghost); });
 $('acctBtn').addEventListener('click', () => {
   if (zk.session) { zk.session = null; try { localStorage.removeItem(ZK_STORE); } catch (e) {} zk.msg = 'Signed out.'; zk.err = false; renderAcct(); }
   else zkSignIn();

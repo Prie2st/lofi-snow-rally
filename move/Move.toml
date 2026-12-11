@@ -1,0 +1,6 @@
+[package]
+name = "lofi_rally"
+edition = "2024"
+
+[addresses]
+lofi_rally = "0x0"
