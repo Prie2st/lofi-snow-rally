@@ -26,7 +26,7 @@ const TRACK = {
   bridge: { len: 986, minLap: 18000, gold: 37000 },
   circuit: { len: 3331, minLap: 60000, gold: 97000 },
 };
-const KARTS = new Set(['green', 'pink', 'red', 'blue', 'frame', 'vespa', 'candy']);
+const KARTS = new Set(['green', 'pink', 'red', 'blue', 'frame', 'vespa', 'candy', 'donut', 'berry', 'choc', 'mint']);
 
 export function chainConfig() {
   const ok = !!(env('RALLY_PACKAGE_ID') && env('RALLY_OBJECT_ID') && env('RESULTS_SIGNING_SEED'));

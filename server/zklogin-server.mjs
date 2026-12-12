@@ -212,7 +212,7 @@ function wsAccept(req, socket) {
 const rooms = new Map();   // code -> { code, host, track, diff, state, players: Map(id -> player), started }
 const COLORS = ['#e5484d', '#2ec4b6', '#9b5de5', '#ffb703'];
 const TRACK_IDS = new Set(['snow', 'bridge', 'circuit']), DIFFS = new Set(['chill', 'normal', 'blizzard']);
-const KART_IDS = new Set(['green', 'pink', 'red', 'blue', 'frame', 'vespa', 'candy']), FUR_IDS = new Set(['classic', 'frost', 'sunset', 'midnight']);
+const KART_IDS = new Set(['green', 'pink', 'red', 'blue', 'frame', 'vespa', 'candy', 'donut', 'berry', 'choc', 'mint']), FUR_IDS = new Set(['classic', 'frost', 'sunset', 'midnight']);
 let nextId = 1;
 const clean = (v, n) => String(v == null ? '' : v).replace(/[<>&"'`]/g, '').trim().slice(0, n);
 function newCode() {

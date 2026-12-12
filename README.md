@@ -69,7 +69,7 @@ Free Render services sleep after 15 minutes without visitors; the first visit af
 ## Credits
 
 - Karts: "Golf Kart | DAE IGP | MoustacheKart" by Félicien Lebegge, "Race Kart Pink Style" by Zackery S,
-  "Modular Go-kart" by Jungle Jim, "Cartoonish Go-Kart" by CaptCaviness, "Go-Kart" by oliogam, "Sugar rush karts | Storybook" by Razy (the Peppermint kart), all
+  "Modular Go-kart" by Jungle Jim, "Cartoonish Go-Kart" by CaptCaviness, "Go-Kart" by oliogam, "Sugar rush karts | Storybook" by Razy (Peppermint, Sprinkles, Strawberry, Fudge Bruiser, Mint Cake), all
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), modified.
 - Bridge Circuit: "Lowpoly Racetrack" by FSkala, CC BY 4.0, modified.
 - Trees: "Realistic fir trees pack (LODS, gameready)" by LOLIPOP, CC BY 4.0, modified.

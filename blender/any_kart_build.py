@@ -6,14 +6,15 @@ textures shrunk or flattened to colours, black outline shell added):
   red   "Modular Go-kart" by Jungle Jim, CC BY 4.0      https://sketchfab.com/3d-models/modular-go-kart-35ed6acb8016410d9b2a32d41ef2ca54
   blue  "Cartoonish Go-Kart" by CaptCaviness, CC BY 4.0 https://sketchfab.com/3d-models/cartoonish-go-kart-cb5b6546a26d48cd8c80320c11d24737
   frame "Go-Kart" by oliogam, CC BY 4.0                 https://sketchfab.com/3d-models/go-kart-d604075bcac04c83ad5eeee208e587e0
-  candy "Sugar rush karts | Storybook" by Razy, CC BY 4.0 (only the peppermint kart, the ".002" parts; steering wheel added)
+  candy, donut, berry, choc, mint: "Sugar rush karts | Storybook" by Razy, CC BY 4.0. The file holds five karts side by side;
+        each config keeps one kart's parts (by name) and adds a steering wheel.
         https://sketchfab.com/3d-models/sugar-rush-karts-storybook-05cffff8f28b4d18965b5b7e0e3b05f3
   vespa "Vespa-Kart" by Lux87, Sketchfab Standard licence (NOT for redistribution in a public repository)
         https://sketchfab.com/3d-models/vespa-kart-4e56a4acd32d4d27bd61611c5d475892
 
 Config points are in the source model's coordinates after glTF import (Blender Z up). The yeti faces -Y, his right is -X.
 """
-import bpy, bmesh, sys, os, json, math
+import bpy, bmesh, sys, os, json, math, re
 import numpy as np
 from mathutils import Vector, Matrix
 
@@ -41,7 +42,23 @@ KARTS = {
     'candy': dict(K=1.75, rot=0, seat=(0, 0.12, -0.03), steer=(0, -0.30, 0.24), axis=(0, 0.94, 0.35), r=0.14,
                   wheels=[((0.3875, -0.5955, -0.106), 0.155, 0.09), ((-0.3875, -0.5955, -0.106), 0.155, 0.09),
                           ((0.4875, 0.6525, 0.0), 0.258, 0.13), ((-0.4875, 0.6525, 0.0), 0.258, 0.13)],
-                  tex=512, decimate=1.0, keep='.002', add_wheel='#e8eef5'),
+                  tex=512, decimate=1.0, keep=r'^(Base|BL|BR|FL|FR|Spoiler)\.002_', add_wheel='#e8eef5'),
+    'donut': dict(K=1.5, rot=0, seat=(-2.915, -0.20, -0.05), steer=(-2.915, -0.55, 0.22), axis=(0, 0.94, 0.35), r=0.16,
+                  wheels=[((-2.482, -0.7415, -0.1095), 0.187, 0.10), ((-3.3485, -0.7375, -0.109), 0.187, 0.10),
+                          ((-2.4105, 0.2855, -0.0045), 0.294, 0.14), ((-3.4005, 0.286, -0.0045), 0.294, 0.14)],
+                  tex=512, decimate=1.0, keep=r'^(Base|BL|BR|FL|FR|Spoiler)_', add_wheel='#f6e7c8'),
+    'berry': dict(K=1.85, rot=0, seat=(-1.459, 0.15, 0.0), steer=(-1.459, -0.20, 0.22), axis=(0, 0.94, 0.35), r=0.13,
+                  wheels=[((-1.119, -0.84, -0.089), 0.154, 0.12), ((-1.799, -0.84, -0.089), 0.154, 0.12),
+                          ((-1.02, 0.582, -0.0125), 0.2305, 0.17), ((-1.898, 0.582, -0.0125), 0.2305, 0.17)],
+                  tex=512, decimate=1.0, keep=r'^(Base|BL|BR|FL|FR|Spoiler)\.001_', add_wheel='#fff1f6'),
+    'choc': dict(K=1.35, rot=0, seat=(1.871, 0.05, 0.02), steer=(1.871, -0.32, 0.30), axis=(0, 0.94, 0.35), r=0.18,
+                 wheels=[((2.29, -0.744, -0.055), 0.239, 0.11), ((1.4515, -0.744, -0.055), 0.239, 0.11),
+                         ((2.8295, 0.199, 0.038), 0.335, 0.15), ((0.9115, 0.199, 0.038), 0.335, 0.15)],
+                 tex=512, decimate=1.0, keep=r'^(Base|BL|BR|FL|FR|Spoiler)\.003_', add_wheel='#f3e3c3'),
+    'mint': dict(K=1.45, rot=0, seat=(3.975, -0.02, -0.05), steer=(3.975, -0.40, 0.22), axis=(0, 0.94, 0.35), r=0.17,
+                 wheels=[((4.309, -0.726, -0.074), 0.165, 0.13), ((3.641, -0.726, -0.074), 0.165, 0.13),
+                         ((4.553, 0.2135, 0.068), 0.306, 0.22), ((3.397, 0.2135, 0.068), 0.306, 0.22)],
+                 tex=512, decimate=1.0, keep=r'^(Base|BL|BR|FL|FR|Spoiler)\.004_', add_wheel='#fbe2ec'),
 }
 C = KARTS[KID]
 K = C['K']
@@ -133,7 +150,7 @@ def island_group(mn, mx):
 
 for o in imported:
     if o.type != 'MESH': continue
-    if C.get('keep') and C['keep'] not in o.name: continue     # the source holds several karts side by side
+    if C.get('keep') and not re.match(C['keep'], o.name): continue     # the source holds several karts side by side
     me = o.data.copy(); me.transform(ROT.to_4x4() @ o.matrix_world)
     if o.matrix_world.determinant() < 0: me.flip_normals()
     bm = bmesh.new(); bm.from_mesh(me)

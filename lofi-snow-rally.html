@@ -295,8 +295,9 @@ body.touch .meter{width:110px;}
   .kartStage{min-height:170px;}
   .kartInfo{gap:4px;}.kartInfo h3{font-size:22px;}.kartInfo p{font-size:13px;min-height:0;}
   .stats{gap:5px 10px;}.stats dd i{height:8px;}
-  .kartChips{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;}
-  .kartChips button{padding:6px 4px;font-size:11px;}
+  .kartChips{display:flex;overflow-x:auto;gap:6px;scrollbar-width:none;padding-bottom:2px;}
+  .kartChips::-webkit-scrollbar{display:none;}
+  .kartChips button{flex:0 0 auto;padding:6px 10px;font-size:11px;}
   .furRow button{padding:3px 8px;font-size:11px;}
   .card{padding:16px;gap:10px;}.card h1{font-size:28px;}
   .trk .tMedals,.trk .tDesc{display:none;}
@@ -636,7 +637,7 @@ body.lefty #emotes{left:auto;right:calc(70px + var(--safe-r));}
         </div>
       </details>
     <details class="creditBox"><summary>Credits</summary><p>Karts: <a href="https://sketchfab.com/3d-models/golf-kart-dae-igp-moustachekart-4c961dfb4e9748539a18d2838d35d1a5" target="_blank" rel="noopener">“Golf Kart | DAE IGP | MoustacheKart”</a> by Félicien Lebegge, <a href="https://sketchfab.com/3d-models/race-kart-pink-style-64054549b90340c28acb0f860410b373" target="_blank" rel="noopener">“Race Kart Pink Style”</a> by Zackery S, <a href="https://sketchfab.com/3d-models/modular-go-kart-35ed6acb8016410d9b2a32d41ef2ca54" target="_blank" rel="noopener">“Modular Go-kart”</a> by Jungle Jim, <a href="https://sketchfab.com/3d-models/cartoonish-go-kart-cb5b6546a26d48cd8c80320c11d24737" target="_blank" rel="noopener">“Cartoonish Go-Kart”</a> by CaptCaviness and <a href="https://sketchfab.com/3d-models/go-kart-d604075bcac04c83ad5eeee208e587e0" target="_blank" rel="noopener">“Go-Kart”</a> by oliogam, all <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, modified (re-shaded, resized, simplified, roof removed).
-    Peppermint: <a href="https://sketchfab.com/3d-models/sugar-rush-karts-storybook-05cffff8f28b4d18965b5b7e0e3b05f3" target="_blank" rel="noopener">“Sugar rush karts | Storybook”</a> by Razy, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, modified (one kart of five, re-shaded, resized, steering wheel added).
+    Peppermint, Sprinkles, Strawberry, Fudge Bruiser and Mint Cake: <a href="https://sketchfab.com/3d-models/sugar-rush-karts-storybook-05cffff8f28b4d18965b5b7e0e3b05f3" target="_blank" rel="noopener">“Sugar rush karts | Storybook”</a> by Razy, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, modified (split into five karts, re-shaded, resized, steering wheels added).
     <span id="credScooter">Scooter: <a href="https://sketchfab.com/3d-models/vespa-kart-4e56a4acd32d4d27bd61611c5d475892" target="_blank" rel="noopener">“Vespa-Kart”</a> by Lux87, Sketchfab Standard licence, modified (re-shaded, resized, simplified).</span>
     Bridge Circuit: <a href="https://sketchfab.com/3d-models/lowpoly-racetrack-a2bd81e85612454c8f978f38f1aae0f2" target="_blank" rel="noopener">“Lowpoly Racetrack”</a> by FSkala, CC BY 4.0, modified (spare pieces removed).
     Trees: <a href="https://sketchfab.com/3d-models/realistic-fir-trees-pack-lods-gameready-f58e8b6d733e4b0586e5b7db847b89e7" target="_blank" rel="noopener">“Realistic fir trees pack (LODS, gameready)”</a> by LOLIPOP, CC BY 4.0, modified (fewer detail levels, smaller textures).
@@ -729,6 +730,10 @@ body.lefty #emotes{left:auto;right:calc(70px + var(--safe-r));}
       <button type="button" data-opt="kart" data-val="blue" role="radio"><i class="sw" style="background:#3e63d8"></i>Blue Cruiser</button>
       <button type="button" data-opt="kart" data-val="frame" role="radio"><i class="sw" style="background:#43c463"></i>Pro Frame</button>
       <button type="button" data-opt="kart" data-val="candy" role="radio"><i class="sw" style="background:#ef4a5a"></i>Peppermint</button>
+      <button type="button" data-opt="kart" data-val="donut" role="radio"><i class="sw" style="background:#c0648a"></i>Sprinkles</button>
+      <button type="button" data-opt="kart" data-val="berry" role="radio"><i class="sw" style="background:#e8506b"></i>Strawberry</button>
+      <button type="button" data-opt="kart" data-val="choc" role="radio"><i class="sw" style="background:#8a5a3a"></i>Fudge Bruiser</button>
+      <button type="button" data-opt="kart" data-val="mint" role="radio"><i class="sw" style="background:#7fcf9c"></i>Mint Cake</button>
       <button type="button" data-opt="kart" data-val="vespa" role="radio"><i class="sw" style="background:#9cc3e6"></i>Scooter</button>
     </div>
     <div class="scrFoot">
@@ -1633,7 +1638,7 @@ function hueShifted(base, hue) {
   // models ship as base64 text because the host serves text, not .glb:
   //   lofi-kart-model.txt  Lofi in the green MoustacheKart (blender/kart_build.py)
   //   pink-kart-model.txt  a yeti in the pink race kart, Mochi's ride (blender/pink_kart_build.py)
-  //   kart-<red|blue|frame|vespa|candy>-model.txt  a yeti in each downloaded kart (blender/any_kart_build.py)
+  //   kart-<red|blue|frame|vespa|candy|donut|berry|choc|mint>-model.txt  a yeti in each downloaded kart (blender/any_kart_build.py)
   function toonify(root) {
     root.traverse(o => {
       if (!o.isMesh) return;
@@ -1659,8 +1664,9 @@ function hueShifted(base, hue) {
     c.vis.prim.forEach(p => { p.visible = false; });
   }
   const KART_FILES = { green: 'lofi-kart-model.txt', pink: 'pink-kart-model.txt', red: 'kart-red-model.txt',
-    blue: 'kart-blue-model.txt', frame: 'kart-frame-model.txt', vespa: 'kart-vespa-model.txt', candy: 'kart-candy-model.txt' };
-  const SPARE = ['red', 'blue', 'frame', 'candy', 'vespa', 'pink'];
+    blue: 'kart-blue-model.txt', frame: 'kart-frame-model.txt', vespa: 'kart-vespa-model.txt', candy: 'kart-candy-model.txt',
+    donut: 'kart-donut-model.txt', berry: 'kart-berry-model.txt', choc: 'kart-choc-model.txt', mint: 'kart-mint-model.txt' };
+  const SPARE = ['red', 'blue', 'frame', 'candy', 'berry', 'donut', 'choc', 'mint', 'vespa', 'pink'];
   const loaded = {};
   // Lofi drives the kart picked on the menu; each rival takes their own kart unless Lofi has it, then a free one
   const furMats = {};
@@ -1780,6 +1786,8 @@ const UNLOCKS = {
     red: { need: 'Win any race', ok: () => progress.wins > 0 },
     frame: { need: 'Earn a gold medal in Time Trial', ok: () => goldCount() > 0 },
     vespa: { need: 'Win the Snow Cup', ok: () => progress.cups > 0 },
+    choc: { need: 'Win 3 races', ok: () => progress.wins >= 3 },
+    mint: { need: 'Earn 3 Time Trial medals', ok: () => medalCount() >= 3 },
   },
   fur: {
     frost: { need: 'Earn any Time Trial medal', ok: () => medalCount() > 0 },
@@ -2046,6 +2054,10 @@ const KARTS = {
   blue: { name: 'Blue Cruiser', color: '#3e63d8', tag: 'Big balloon tyres and twin exhausts: quick off the line and happy in the snow.', stats: { speed: 3, accel: 4, handling: 3, drift: 4, offroad: 4 } },
   frame: { name: 'Pro Frame', color: '#43c463', tag: 'A featherweight race frame. Explosive launches, sharp turn-in, low ground clearance.', stats: { speed: 4, accel: 5, handling: 4, drift: 3, offroad: 2 } },
   candy: { name: 'Peppermint', color: '#ef4a5a', tag: 'A sugar-light candy racer with peppermint-swirl wheels. Drifts like a dream, hates deep powder.', stats: { speed: 3, accel: 4, handling: 4, drift: 5, offroad: 2 } },
+  donut: { name: 'Sprinkles', color: '#c0648a', tag: 'Cookie wheels and a sprinkle-crusted donut body: chunky, steady and happy in deep powder.', stats: { speed: 3, accel: 3, handling: 3, drift: 4, offroad: 5 } },
+  berry: { name: 'Strawberry', color: '#e8506b', tag: 'A long, slim strawberry dart. Blistering top speed, but it skates on powder.', stats: { speed: 5, accel: 4, handling: 3, drift: 4, offroad: 2 } },
+  choc: { name: 'Fudge Bruiser', color: '#8a5a3a', tag: 'A wide fudge-cake bruiser on cupcake tyres. Slow to get going, unstoppable in the snow.', stats: { speed: 4, accel: 2, handling: 3, drift: 4, offroad: 5 } },
+  mint: { name: 'Mint Cake', color: '#7fcf9c', tag: 'A birthday-cake buggy with mint-chip wheels. Tiny, nimble and quick off the line.', stats: { speed: 2, accel: 5, handling: 5, drift: 3, offroad: 3 } },
   vespa: { name: 'Scooter', color: '#9cc3e6', tag: 'A zippy scooter kart that floats over powder. A little twitchy in the turns.', stats: { speed: 3, accel: 5, handling: 2, drift: 4, offroad: 4 } },
 };
 const STAT_NAMES = { speed: 'Top speed', accel: 'Acceleration', handling: 'Handling', drift: 'Drift', offroad: 'Off-road' };
@@ -2978,6 +2990,8 @@ function syncOptions() {
   startBtn.textContent = startBtn.disabled ? startBtn.textContent : locked ? '🔒 Locked' : net.room ? 'Use this kart' : settings.mode === 'trial' ? 'Start time trial' : settings.mode === 'cup' ? 'Start Snow Cup' : 'Start race';
   startBtn.classList.toggle('lockedBtn', locked);
   document.querySelectorAll('.kartChips [data-val]').forEach(b => b.classList.toggle('locked', !unlocked('kart', b.dataset.val)));
+  const chips = document.querySelector('.kartChips'), chip = chips && chips.querySelector('.on');
+  if (chip && chips.scrollWidth > chips.clientWidth) chips.scrollTo({ left: chip.offsetLeft - chips.clientWidth / 2 + chip.offsetWidth / 2, behavior: 'smooth' });   // keep the chosen kart in the sideways row
   syncKartInfo();
 }
 document.querySelectorAll('[data-opt]').forEach(b => b.addEventListener('click', () => {
