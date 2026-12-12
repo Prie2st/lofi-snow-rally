@@ -6,6 +6,8 @@ textures shrunk or flattened to colours, black outline shell added):
   red   "Modular Go-kart" by Jungle Jim, CC BY 4.0      https://sketchfab.com/3d-models/modular-go-kart-35ed6acb8016410d9b2a32d41ef2ca54
   blue  "Cartoonish Go-Kart" by CaptCaviness, CC BY 4.0 https://sketchfab.com/3d-models/cartoonish-go-kart-cb5b6546a26d48cd8c80320c11d24737
   frame "Go-Kart" by oliogam, CC BY 4.0                 https://sketchfab.com/3d-models/go-kart-d604075bcac04c83ad5eeee208e587e0
+  candy "Sugar rush karts | Storybook" by Razy, CC BY 4.0 (only the peppermint kart, the ".002" parts; steering wheel added)
+        https://sketchfab.com/3d-models/sugar-rush-karts-storybook-05cffff8f28b4d18965b5b7e0e3b05f3
   vespa "Vespa-Kart" by Lux87, Sketchfab Standard licence (NOT for redistribution in a public repository)
         https://sketchfab.com/3d-models/vespa-kart-4e56a4acd32d4d27bd61611c5d475892
 
@@ -36,6 +38,10 @@ KARTS = {
                   wheels=[((0.40, -0.59, 0.13), 0.135, 0.12), ((-0.40, -0.59, 0.13), 0.135, 0.12),
                           ((0.0, 1.00, 0.28), 0.28, 0.18)],
                   tex=512, decimate=0.4),
+    'candy': dict(K=1.75, rot=0, seat=(0, 0.12, -0.03), steer=(0, -0.30, 0.24), axis=(0, 0.94, 0.35), r=0.14,
+                  wheels=[((0.3875, -0.5955, -0.106), 0.155, 0.09), ((-0.3875, -0.5955, -0.106), 0.155, 0.09),
+                          ((0.4875, 0.6525, 0.0), 0.258, 0.13), ((-0.4875, 0.6525, 0.0), 0.258, 0.13)],
+                  tex=512, decimate=1.0, keep='.002', add_wheel='#e8eef5'),
 }
 C = KARTS[KID]
 K = C['K']
@@ -127,6 +133,7 @@ def island_group(mn, mx):
 
 for o in imported:
     if o.type != 'MESH': continue
+    if C.get('keep') and C['keep'] not in o.name: continue     # the source holds several karts side by side
     me = o.data.copy(); me.transform(ROT.to_4x4() @ o.matrix_world)
     if o.matrix_world.determinant() < 0: me.flip_normals()
     bm = bmesh.new(); bm.from_mesh(me)
@@ -153,6 +160,24 @@ for o in imported:
         if not me.materials: part.materials.append(convert(None))
         groups.setdefault(grp, []).append(part)
     bm.free(); bpy.data.meshes.remove(me)
+
+if C.get('add_wheel') and 'steer' not in groups:
+    # this kart has no steering wheel of its own: a candy-white rim with three spokes, facing the driver
+    bm = bmesh.new()
+    tor = bmesh.ops.create_cone(bm, cap_ends=True, segments=20, radius1=C['r'], radius2=C['r'], depth=0.035)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if (v.co.x ** 2 + v.co.y ** 2) < (C['r'] * 0.72) ** 2], context='VERTS')
+    for a in (90, 210, 330):
+        sp = bmesh.ops.create_cube(bm, size=1)['verts']
+        bmesh.ops.scale(bm, vec=(C['r'] * 0.95, 0.03, 0.02), verts=sp)
+        bmesh.ops.translate(bm, vec=(C['r'] * 0.47, 0, 0), verts=sp)
+        bmesh.ops.rotate(bm, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(a), 3, 'Z'), verts=sp)
+    up = Vector((0, 0, 1)); q = up.rotation_difference(ROT @ Vector(C['axis']))
+    bmesh.ops.rotate(bm, cent=(0, 0, 0), matrix=q.to_matrix(), verts=bm.verts)
+    bmesh.ops.translate(bm, vec=steer, verts=bm.verts)
+    wm = bpy.data.materials.new(f'K{KID}_wheel'); wm.use_nodes = True
+    wb = wm.node_tree.nodes['Principled BSDF']; wb.inputs['Base Color'].default_value = (*lin(C['add_wheel']), 1); wb.inputs['Roughness'].default_value = 1
+    part = bpy.data.meshes.new('part'); bm.to_mesh(part); bm.free(); part.materials.append(wm)
+    groups['steer'] = [part]
 
 def merge(name, parts, pivot=None):
     mats = []

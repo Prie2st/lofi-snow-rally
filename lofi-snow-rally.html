@@ -636,6 +636,7 @@ body.lefty #emotes{left:auto;right:calc(70px + var(--safe-r));}
         </div>
       </details>
     <details class="creditBox"><summary>Credits</summary><p>Karts: <a href="https://sketchfab.com/3d-models/golf-kart-dae-igp-moustachekart-4c961dfb4e9748539a18d2838d35d1a5" target="_blank" rel="noopener">“Golf Kart | DAE IGP | MoustacheKart”</a> by Félicien Lebegge, <a href="https://sketchfab.com/3d-models/race-kart-pink-style-64054549b90340c28acb0f860410b373" target="_blank" rel="noopener">“Race Kart Pink Style”</a> by Zackery S, <a href="https://sketchfab.com/3d-models/modular-go-kart-35ed6acb8016410d9b2a32d41ef2ca54" target="_blank" rel="noopener">“Modular Go-kart”</a> by Jungle Jim, <a href="https://sketchfab.com/3d-models/cartoonish-go-kart-cb5b6546a26d48cd8c80320c11d24737" target="_blank" rel="noopener">“Cartoonish Go-Kart”</a> by CaptCaviness and <a href="https://sketchfab.com/3d-models/go-kart-d604075bcac04c83ad5eeee208e587e0" target="_blank" rel="noopener">“Go-Kart”</a> by oliogam, all <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, modified (re-shaded, resized, simplified, roof removed).
+    Peppermint: <a href="https://sketchfab.com/3d-models/sugar-rush-karts-storybook-05cffff8f28b4d18965b5b7e0e3b05f3" target="_blank" rel="noopener">“Sugar rush karts | Storybook”</a> by Razy, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, modified (one kart of five, re-shaded, resized, steering wheel added).
     <span id="credScooter">Scooter: <a href="https://sketchfab.com/3d-models/vespa-kart-4e56a4acd32d4d27bd61611c5d475892" target="_blank" rel="noopener">“Vespa-Kart”</a> by Lux87, Sketchfab Standard licence, modified (re-shaded, resized, simplified).</span>
     Bridge Circuit: <a href="https://sketchfab.com/3d-models/lowpoly-racetrack-a2bd81e85612454c8f978f38f1aae0f2" target="_blank" rel="noopener">“Lowpoly Racetrack”</a> by FSkala, CC BY 4.0, modified (spare pieces removed).
     Trees: <a href="https://sketchfab.com/3d-models/realistic-fir-trees-pack-lods-gameready-f58e8b6d733e4b0586e5b7db847b89e7" target="_blank" rel="noopener">“Realistic fir trees pack (LODS, gameready)”</a> by LOLIPOP, CC BY 4.0, modified (fewer detail levels, smaller textures).
@@ -727,6 +728,7 @@ body.lefty #emotes{left:auto;right:calc(70px + var(--safe-r));}
       <button type="button" data-opt="kart" data-val="red" role="radio"><i class="sw" style="background:#e2554e"></i>Red Wing</button>
       <button type="button" data-opt="kart" data-val="blue" role="radio"><i class="sw" style="background:#3e63d8"></i>Blue Cruiser</button>
       <button type="button" data-opt="kart" data-val="frame" role="radio"><i class="sw" style="background:#43c463"></i>Pro Frame</button>
+      <button type="button" data-opt="kart" data-val="candy" role="radio"><i class="sw" style="background:#ef4a5a"></i>Peppermint</button>
       <button type="button" data-opt="kart" data-val="vespa" role="radio"><i class="sw" style="background:#9cc3e6"></i>Scooter</button>
     </div>
     <div class="scrFoot">
@@ -1631,7 +1633,7 @@ function hueShifted(base, hue) {
   // models ship as base64 text because the host serves text, not .glb:
   //   lofi-kart-model.txt  Lofi in the green MoustacheKart (blender/kart_build.py)
   //   pink-kart-model.txt  a yeti in the pink race kart, Mochi's ride (blender/pink_kart_build.py)
-  //   kart-<red|blue|frame|vespa>-model.txt  a yeti in each downloaded kart (blender/any_kart_build.py)
+  //   kart-<red|blue|frame|vespa|candy>-model.txt  a yeti in each downloaded kart (blender/any_kart_build.py)
   function toonify(root) {
     root.traverse(o => {
       if (!o.isMesh) return;
@@ -1657,8 +1659,8 @@ function hueShifted(base, hue) {
     c.vis.prim.forEach(p => { p.visible = false; });
   }
   const KART_FILES = { green: 'lofi-kart-model.txt', pink: 'pink-kart-model.txt', red: 'kart-red-model.txt',
-    blue: 'kart-blue-model.txt', frame: 'kart-frame-model.txt', vespa: 'kart-vespa-model.txt' };
-  const SPARE = ['red', 'blue', 'frame', 'vespa', 'pink'];
+    blue: 'kart-blue-model.txt', frame: 'kart-frame-model.txt', vespa: 'kart-vespa-model.txt', candy: 'kart-candy-model.txt' };
+  const SPARE = ['red', 'blue', 'frame', 'candy', 'vespa', 'pink'];
   const loaded = {};
   // Lofi drives the kart picked on the menu; each rival takes their own kart unless Lofi has it, then a free one
   const furMats = {};
@@ -2043,6 +2045,7 @@ const KARTS = {
   red: { name: 'Red Wing', color: '#e2554e', tag: 'The fastest kart on the hill, and that rear wing grips hard. Hates leaving the road.', stats: { speed: 5, accel: 3, handling: 5, drift: 3, offroad: 2 } },
   blue: { name: 'Blue Cruiser', color: '#3e63d8', tag: 'Big balloon tyres and twin exhausts: quick off the line and happy in the snow.', stats: { speed: 3, accel: 4, handling: 3, drift: 4, offroad: 4 } },
   frame: { name: 'Pro Frame', color: '#43c463', tag: 'A featherweight race frame. Explosive launches, sharp turn-in, low ground clearance.', stats: { speed: 4, accel: 5, handling: 4, drift: 3, offroad: 2 } },
+  candy: { name: 'Peppermint', color: '#ef4a5a', tag: 'A sugar-light candy racer with peppermint-swirl wheels. Drifts like a dream, hates deep powder.', stats: { speed: 3, accel: 4, handling: 4, drift: 5, offroad: 2 } },
   vespa: { name: 'Scooter', color: '#9cc3e6', tag: 'A zippy scooter kart that floats over powder. A little twitchy in the turns.', stats: { speed: 3, accel: 5, handling: 2, drift: 4, offroad: 4 } },
 };
 const STAT_NAMES = { speed: 'Top speed', accel: 'Acceleration', handling: 'Handling', drift: 'Drift', offroad: 'Off-road' };
@@ -3034,7 +3037,7 @@ function showMenu(screen) {
   $('pauseMenu').hidden = true; state.paused = false;
   if (screen === 'board') { boardTrack = currentTrack || 'snow'; renderBoard(); }
   if (screen === 'online') renderLobby();
-  if (screen === 'kart') { startBtn.dataset.online = net.room ? '1' : ''; $('toTrack').textContent = net.room ? '← Lobby' : '← Back'; }
+  if (screen === 'kart') { startBtn.dataset.online = net.room ? '1' : ''; $('toTrack').textContent = '← Lobby'; $('toTrack').hidden = !net.room; }
   if (screen === 'track') { refreshBests(); refreshMedals(); }
   syncOptions();
   const focusEl = screen === 'kart' ? $('start') : screen === 'online' ? (net.room ? $('onStart') : $('onQuick')) : screen === 'home' ? $('goOffline') : screen === 'track' ? $('toKart') : null;
